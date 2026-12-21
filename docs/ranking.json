@@ -1,0 +1,644 @@
+[
+  {
+    "code": "A01",
+    "name": "afterschoolstudio/Depot",
+    "sha": "11a0b5a6a2fcfc625df3ba011d6b22c95c2800ea",
+    "stars": 233
+  },
+  {
+    "code": "A02",
+    "name": "KarpTheMagikarp/ArmyOfOne",
+    "sha": "18cfff0be33ec5f627ffc512acfb99cd49d21384",
+    "stars": 177
+  },
+  {
+    "code": "A03",
+    "name": "Summer-Neko/NekoGame",
+    "sha": "ee809cc55421cce94de6bce5eff5630285099588",
+    "stars": 138
+  },
+  {
+    "code": "A04",
+    "name": "Stry233/PetitMaker",
+    "sha": "b334d02681a93476af30f55582883b2c6470b141",
+    "stars": 128
+  },
+  {
+    "code": "A05",
+    "name": "narirysu1971/tallyforge",
+    "sha": "b2f657e496aead1b587e2fcbc32302419cff0e34",
+    "stars": 119
+  },
+  {
+    "code": "A06",
+    "name": "noccu/umamusu-translate",
+    "sha": "19f6a1d91a727f608c05db4d6b6fb640d4e665df",
+    "stars": 108
+  },
+  {
+    "code": "A07",
+    "name": "TheoBIET/OpenVI",
+    "sha": "015394dd6b3264337bd38309b1f2b24510648945",
+    "stars": 105
+  },
+  {
+    "code": "A08",
+    "name": "SunkenInTime/icarus",
+    "sha": "39c5069dc6a10ae2cdb644a248c68b09fb8194d1",
+    "stars": 102
+  },
+  {
+    "code": "A09",
+    "name": "hl845740757/BigCat",
+    "sha": "69ffbf4fbe627287d14008715775ebdc41d263fd",
+    "stars": 82
+  },
+  {
+    "code": "A10",
+    "name": "oneroomlife/blyy",
+    "sha": "e8c7d2f9e00b35ba0661c66225249196956230f7",
+    "stars": 80
+  },
+  {
+    "code": "A11",
+    "name": "Andrey1994/game_overlay_sdk",
+    "sha": "fa5b4f3a031229a92c8fe0b7cb33ef480d154ab7",
+    "stars": 80
+  },
+  {
+    "code": "A12",
+    "name": "KINGCLCL/SoftMotion",
+    "sha": "5432360b75409036717df55cf4517b266dd4ab9d",
+    "stars": 76
+  },
+  {
+    "code": "A13",
+    "name": "bbbbbr/gimp-tilemap-gb",
+    "sha": "23a91da48dc862d6f2c796d098dd6be859da8887",
+    "stars": 72
+  },
+  {
+    "code": "A14",
+    "name": "janikowski-dev/Chronicle",
+    "sha": "622d9bc11a5a873dd8ff2d9cdd315b36d78f7b7d",
+    "stars": 72
+  },
+  {
+    "code": "A15",
+    "name": "apollyon-sys/wardogs-calculator",
+    "sha": "9a6ff05f187b88feb312bede42cadc7d39172f40",
+    "stars": 70
+  },
+  {
+    "code": "A16",
+    "name": "kcweronike/anime-vanguard-trait-reroll-macro",
+    "sha": "6ae2dfabfa5f77467fc0a77a672f83f716af7f95",
+    "stars": 68
+  },
+  {
+    "code": "A17",
+    "name": "spinysynips-code/Gothic-1-Remake-Character-Forge",
+    "sha": "7fa1935c7b0bee4babc72ed7b748522331545799",
+    "stars": 57
+  },
+  {
+    "code": "A18",
+    "name": "nu5rgaiusouha99-bit/gothic1-remake-save-fabricator",
+    "sha": "e07d5702cf9754684b12d0ea67a98382423c8f4c",
+    "stars": 56
+  },
+  {
+    "code": "A19",
+    "name": "khimzley/Aim-Lab-Interface-Replica",
+    "sha": "6b44095a84b94bedd4e053752797d18c0005bcf3",
+    "stars": 56
+  },
+  {
+    "code": "A20",
+    "name": "MonoranjanChoudhury/fortnite-aimflow-visualizer",
+    "sha": "e881da064290319c2df13619ba13e88aea9a2342",
+    "stars": 55
+  },
+  {
+    "code": "A21",
+    "name": "MrBoxik/SnowRunner-Save-Editor",
+    "sha": "d8ba31ab22a05313f3f992e192b856f80d50648e",
+    "stars": 55
+  },
+  {
+    "code": "A22",
+    "name": "larr-bot/Townfall-Archive-Vault",
+    "sha": "7a2c8c641931f301799b1e41a64807ee7dafcbc5",
+    "stars": 53
+  },
+  {
+    "code": "A23",
+    "name": "phiredd1-blip/yellow-archive-grimoire",
+    "sha": "1020f10485a62be6311c89783b7e51aa94eb446e",
+    "stars": 53
+  },
+  {
+    "code": "A24",
+    "name": "DranakCorps-bot/EQBuddy",
+    "sha": "cfb1fe267358ad61b1860191fa1daf496095900f",
+    "stars": 48
+  },
+  {
+    "code": "A25",
+    "name": "kxtools/kx-trainer-free",
+    "sha": "f2f917fcc2cb567d8163a5c85ebbebb50299922e",
+    "stars": 45
+  },
+  {
+    "code": "A26",
+    "name": "xLieferant/Save-Edit-Tool",
+    "sha": "b6c86481c61929acfda2f9ee1aec138380f31536",
+    "stars": 40
+  },
+  {
+    "code": "A27",
+    "name": "MoguJunn/endfield-gacha",
+    "sha": "9c8eae94c6f5682776952bb96982d8cda873eb52",
+    "stars": 37
+  },
+  {
+    "code": "A28",
+    "name": "qry6868/PBZ-Editor",
+    "sha": "a5c3fda7dc938e4a6d3e30778dc68e5943d4e982",
+    "stars": 37
+  },
+  {
+    "code": "A29",
+    "name": "Ker0el/UnrealEngine-Chinese",
+    "sha": "d756d79fd78bd691059280096bf72e9ae1eebddc",
+    "stars": 32
+  },
+  {
+    "code": "A30",
+    "name": "flexsurfer/starrupture-planner",
+    "sha": "9ca8db2702f7b4f52133b54e5800f90095ef9fa6",
+    "stars": 31
+  },
+  {
+    "code": "A31",
+    "name": "paradoxie/saveeditor",
+    "sha": "f5e526901181c9f736a18d71bd36f90fa426c5e7",
+    "stars": 30
+  },
+  {
+    "code": "A32",
+    "name": "kamilcieslik/gothic-remake-lockbreaker",
+    "sha": "b820c50e970cef4ea7c3e0192b48c296a0d44a56",
+    "stars": 30
+  },
+  {
+    "code": "A33",
+    "name": "bbbbbr/gimp-tilemap-helper",
+    "sha": "08b9c82ebc9891f48eeaed68c2ffcfefda991843",
+    "stars": 30
+  },
+  {
+    "code": "A34",
+    "name": "Virtualclamuse/mafia-old-country-save-editor",
+    "sha": "e5cc090abc396cdf5bad3ebf65cccf10222ef01d",
+    "stars": 29
+  },
+  {
+    "code": "A35",
+    "name": "thequantumfalcon/spirescope",
+    "sha": "56a7ce452f7c9d688731316958cbfdebbab0071f",
+    "stars": 28
+  },
+  {
+    "code": "A36",
+    "name": "smlu/Urgon",
+    "sha": "35b98178787c33957886d701f31e3a86ee0a8fd3",
+    "stars": 28
+  },
+  {
+    "code": "A37",
+    "name": "dneverson/fallout-shelter-save-editor",
+    "sha": "9d41e84dd96bc66c6b8bc793c0aecb52ff6a939e",
+    "stars": 28
+  },
+  {
+    "code": "A38",
+    "name": "Sepd0x/pickroute",
+    "sha": "d57beabade775e6c99e42d99e3413814938e181b",
+    "stars": 27
+  },
+  {
+    "code": "A39",
+    "name": "Fluffy-SC2013/fluffy-open-scp",
+    "sha": "91c86cb66f1357df0c01476ec8a2e6a2c6b04e37",
+    "stars": 27
+  },
+  {
+    "code": "A40",
+    "name": "N0zoM1z0/awesome-touhou",
+    "sha": "b5bdaa30d5d5cd8a6fc1854f534c8dd1f4b82255",
+    "stars": 27
+  },
+  {
+    "code": "A41",
+    "name": "ZhuiLanMin/AzurLua-KIBO",
+    "sha": "35cbc4011f2fa996e68ba8775b42e84783706592",
+    "stars": 27
+  },
+  {
+    "code": "A42",
+    "name": "MurasakiYou/silver-palace-bureau",
+    "sha": "ee41e1a9f19372fbed9f09f012293aa6bff012a0",
+    "stars": 26
+  },
+  {
+    "code": "A43",
+    "name": "powerfulrac/fortnite-pirate-token-guide",
+    "sha": "9235984fdb0f7a0b361e06d88da12c259cdbdbea",
+    "stars": 26
+  },
+  {
+    "code": "A44",
+    "name": "chase-000/SnowRunnerTools",
+    "sha": "9125fa45cae83a1b442bd5899af89c9223b8134e",
+    "stars": 26
+  },
+  {
+    "code": "A45",
+    "name": "osyka-yuri/renderpilot",
+    "sha": "80b4172f076e94e4ec9a36890bdb2828daf5e7a9",
+    "stars": 25
+  },
+  {
+    "code": "A46",
+    "name": "theGreyWanderer-uc/tgwUltima9GL",
+    "sha": "fe6c2c9edd8bc5cd8e1bf958bc88c333d793b5b6",
+    "stars": 25
+  },
+  {
+    "code": "A47",
+    "name": "byronrosas/grapken-core",
+    "sha": "c23a64027182b6fb599eb0c2988682cd435562fa",
+    "stars": 25
+  },
+  {
+    "code": "A48",
+    "name": "U-LF/Stellaris-Overseer",
+    "sha": "9880310e222e6d0b2e90352297fa5a3a85516a71",
+    "stars": 23
+  },
+  {
+    "code": "A49",
+    "name": "akarnokd/rng-76",
+    "sha": "03b794f5239013672e9c0cc4eca6baef0b8508a2",
+    "stars": 23
+  },
+  {
+    "code": "A50",
+    "name": "AndroidSix/TapMakerWork",
+    "sha": "b069ed113a7e79a2859b724e131aef8b2ebe2400",
+    "stars": 20
+  },
+  {
+    "code": "B01",
+    "name": "obsproject/obs-studio",
+    "sha": "8057a2e642bd3700d3ace9dce987e12d3c99b0b8",
+    "stars": 81374
+  },
+  {
+    "code": "B02",
+    "name": "MaaAssistantArknights/MaaAssistantArknights",
+    "sha": "6b6be722bf3b3c9d36b00a7b0531391648983e90",
+    "stars": 25202
+  },
+  {
+    "code": "B03",
+    "name": "babalae/better-genshin-impact",
+    "sha": "d1ff8e6943a789ea4891111f44a80350948dd776",
+    "stars": 19032
+  },
+  {
+    "code": "B04",
+    "name": "moesnow/March7thAssistant",
+    "sha": "d6dc741f7d7192fde75a6547e813a269893108c6",
+    "stars": 13820
+  },
+  {
+    "code": "B05",
+    "name": "lutris/lutris",
+    "sha": "017ac727a8c1b3e3522a1927855659f414206205",
+    "stars": 10484
+  },
+  {
+    "code": "B06",
+    "name": "mg-chao/snow-shot",
+    "sha": "788303e2cb82e252e21e3dfaf5fa48a8f2dea708",
+    "stars": 9092
+  },
+  {
+    "code": "B07",
+    "name": "PCL-Community/PCL-CE",
+    "sha": "152b548f0d6dfafd0992cb2b11e4f9f203090ff4",
+    "stars": 5311
+  },
+  {
+    "code": "B08",
+    "name": "Scighost/Starward",
+    "sha": "7970990a251f7dfffe3920204dda12beaa3dbf5e",
+    "stars": 4647
+  },
+  {
+    "code": "B09",
+    "name": "LmeSzinc/StarRailCopilot",
+    "sha": "16f49e3192099f51e1be064289857a6c043d7018",
+    "stars": 4220
+  },
+  {
+    "code": "B10",
+    "name": "biuuu/genshin-wish-export",
+    "sha": "c4675ab9c359ce87cd9987d4bd0c5b2ea84a7e0c",
+    "stars": 3827
+  },
+  {
+    "code": "B11",
+    "name": "alejandrobujan/tendedero",
+    "sha": "e22a63f7bef9c3986bee8a755d82515678a99b17",
+    "stars": 3647
+  },
+  {
+    "code": "B12",
+    "name": "Project-N-E-K-O/N.E.K.O",
+    "sha": "c0213e84c8e4acb29a1e2ad1add306222255593a",
+    "stars": 3363
+  },
+  {
+    "code": "B13",
+    "name": "KartikLabhshetwar/better-shot",
+    "sha": "0e005e9ce4bcf0c35f6672367e659039bbb85f90",
+    "stars": 2500
+  },
+  {
+    "code": "B14",
+    "name": "TCNOco/TcNo-Acc-Switcher",
+    "sha": "f29543d6ec98a4015cf6d0845cadd50c8fc0c22c",
+    "stars": 2426
+  },
+  {
+    "code": "B15",
+    "name": "sganggs/Stronghold-Protocol",
+    "sha": "8c3c6696019b86a3c2340ff0382a557762913ea2",
+    "stars": 2007
+  },
+  {
+    "code": "B16",
+    "name": "CollapseLauncher/Collapse",
+    "sha": "153c408b6136a531bfcfc206c3e38f84aba5fedb",
+    "stars": 1797
+  },
+  {
+    "code": "B17",
+    "name": "CM-idea/SnowAir",
+    "sha": "e90bfe763661a87efe9f41f39462a9d72c399578",
+    "stars": 1603
+  },
+  {
+    "code": "B18",
+    "name": "OneDragon-Anything/StarRailOneDragon",
+    "sha": "1ffd7e082c38bcdb559d2c0a194191ae21514ef0",
+    "stars": 1554
+  },
+  {
+    "code": "B19",
+    "name": "MadeBaruna/paimon-moe",
+    "sha": "cfbce3b75a76aff4f2084f6da7c6e1a5dd5cd02a",
+    "stars": 1543
+  },
+  {
+    "code": "B20",
+    "name": "Escartem/AnimeStudio",
+    "sha": "76234e9f6f5a839504f41f9612719529fe2309a5",
+    "stars": 1496
+  },
+  {
+    "code": "B21",
+    "name": "Womsxd/MihoyoBBSTools",
+    "sha": "33a012d8f654b6392d55450d274fff44a0e4b4ee",
+    "stars": 1412
+  },
+  {
+    "code": "B22",
+    "name": "tkkcc/ArkLights",
+    "sha": "4db5e6451a19455c45584dfa6c56095798d76a61",
+    "stars": 1406
+  },
+  {
+    "code": "B23",
+    "name": "MrTangLuyao/sniplite",
+    "sha": "6f20f64e8d06820bb2db0777b24eafe1b4ea7dae",
+    "stars": 1398
+  },
+  {
+    "code": "B24",
+    "name": "wormtql/yas",
+    "sha": "757689f062d0f3c2dc0bd48e16544f5f6e8e78d1",
+    "stars": 1322
+  },
+  {
+    "code": "B25",
+    "name": "lacymorrow/crossover",
+    "sha": "d9db2a04d18c51dd4394b2c115e77b9a0b3ed76e",
+    "stars": 1294
+  },
+  {
+    "code": "B26",
+    "name": "wormtql/genshin_artifact",
+    "sha": "ca32cf53cc4dc0484f0c2fea56bfb49d0946dce0",
+    "stars": 1282
+  },
+  {
+    "code": "B27",
+    "name": "isHarryh/Ark-Pets",
+    "sha": "74c4abd88f5e66bfae772ad5a97283ba64d3c70b",
+    "stars": 1194
+  },
+  {
+    "code": "B28",
+    "name": "YuehaiTeam/cocogoat",
+    "sha": "8a00749ee3c54bac4b6c984037b6a11bf7ab57f4",
+    "stars": 1188
+  },
+  {
+    "code": "B29",
+    "name": "realskyrin/capcap",
+    "sha": "e15e7b6693c13f2baf6e8c7af2a211eb01053385",
+    "stars": 1178
+  },
+  {
+    "code": "B30",
+    "name": "CMHopeSunshine/LittlePaimon",
+    "sha": "3b2e89fa66bd3a6254afae38538403844c83e02a",
+    "stars": 1154
+  },
+  {
+    "code": "B31",
+    "name": "SnapXL/SnapX",
+    "sha": "5d6277cf81119bd4840c303eb260b0641220289a",
+    "stars": 1083
+  },
+  {
+    "code": "B32",
+    "name": "frzyc/genshin-optimizer",
+    "sha": "f9aa74f3883dff041a9ffe17a8c72675158972c8",
+    "stars": 1079
+  },
+  {
+    "code": "B33",
+    "name": "sassiestrhihno/boxshelf-beta",
+    "sha": "08868a46b29935a2aeabfbd49342f1f3a616b65c",
+    "stars": 1009
+  },
+  {
+    "code": "B34",
+    "name": "SnapHutaoRemasteringProject/Snap.Hutao.Remastered",
+    "sha": "4492c1e4ef71a4345fb964d612605af73c1f4c93",
+    "stars": 968
+  },
+  {
+    "code": "B35",
+    "name": "hiitiger/goverlay",
+    "sha": "3ca1f040b180dc6ce84baca093c6f726748461ad",
+    "stars": 921
+  },
+  {
+    "code": "B36",
+    "name": "xunkong/xunkong",
+    "sha": "d018f6078aa6558d305b65bdeabf1f3ecc196066",
+    "stars": 904
+  },
+  {
+    "code": "B37",
+    "name": "KimigaiiWuyi/GenshinUID",
+    "sha": "0ea2aa5417594aef66acd0d3621d23015741e81b",
+    "stars": 877
+  },
+  {
+    "code": "B38",
+    "name": "sunfkny/genshin-gacha-export",
+    "sha": "26c32164d52e85ab60a351d973793b1fed05934f",
+    "stars": 867
+  },
+  {
+    "code": "B39",
+    "name": "AUTO-MAS-Project/AUTO-MAS",
+    "sha": "b3b79d9382e91732f7c596815c23979299aa9de0",
+    "stars": 867
+  },
+  {
+    "code": "B40",
+    "name": "Playa-Cyrene/Cyrene-Agent",
+    "sha": "a590675e8b59be4abcc51530d2755e6c013230c6",
+    "stars": 841
+  },
+  {
+    "code": "B41",
+    "name": "ToaHartor/GI-cutscenes",
+    "sha": "b78654269d093c0367c81c10c49b95d170d7720c",
+    "stars": 831
+  },
+  {
+    "code": "B42",
+    "name": "Andrewthe13th/Inventory_Kamera",
+    "sha": "01e08c0527149ef40083608f50f16a2963293285",
+    "stars": 751
+  },
+  {
+    "code": "B43",
+    "name": "shadorki/genshin-impact-wish-simulator",
+    "sha": "34f667009a94acf1f8485aef48d2087b99785df4",
+    "stars": 737
+  },
+  {
+    "code": "B44",
+    "name": "fribbels/hsr-optimizer",
+    "sha": "6be966a6d0f5187a9276517390ddaeca471de76e",
+    "stars": 734
+  },
+  {
+    "code": "B45",
+    "name": "isHarryh/Ark-Unpacker",
+    "sha": "dbbdacd53ad82ff4c8cd58f9da6aa83d5e56468c",
+    "stars": 733
+  },
+  {
+    "code": "B46",
+    "name": "RafaelGoulartB/Heronite",
+    "sha": "8bde3aa29b8fa770e9bb6c0307a9875e5949142d",
+    "stars": 712
+  },
+  {
+    "code": "B47",
+    "name": "ArkMowers/arknights-mower",
+    "sha": "a45297cadb7e5fa3d2d430e7bdf63ee29c2209ea",
+    "stars": 711
+  },
+  {
+    "code": "B48",
+    "name": "arkntools/arknights-toolbox",
+    "sha": "8ea6e84b14e28b94a6b1d95ff41de803e9c27fe7",
+    "stars": 697
+  },
+  {
+    "code": "B49",
+    "name": "1003129155/jietuba",
+    "sha": "78e3e4c4fb7b66e8793df82029a3a54ecc075183",
+    "stars": 670
+  },
+  {
+    "code": "B50",
+    "name": "TwintailTeam/TwintailLauncher",
+    "sha": "36d23d48c6158a42bee787319975959ffc555944",
+    "stars": 668
+  },
+  {
+    "code": "C01",
+    "name": "ShareX/ShareX",
+    "sha": "9a806cad31da045b8d474f406a2ddc20280a86df",
+    "stars": 42508
+  },
+  {
+    "code": "C02",
+    "name": "flameshot-org/flameshot",
+    "sha": "ef602a517080ba08ac98bdde43a44e9989b19105",
+    "stars": 31963
+  },
+  {
+    "code": "C03",
+    "name": "hiroi-sora/Umi-OCR",
+    "sha": "83173efc4f4453b41223ea96d63d44534bf0505c",
+    "stars": 49623
+  },
+  {
+    "code": "C04",
+    "name": "CapSoftware/Cap",
+    "sha": "992c850f8dfd15cd28855019c95cefead19e5d52",
+    "stars": 26925
+  },
+  {
+    "code": "C05",
+    "name": "ksnip/ksnip",
+    "sha": "04d28bc9c74e5bfb51490a8c22c210c351b37bc7",
+    "stars": 3417
+  },
+  {
+    "code": "C06",
+    "name": "xushengfeng/eSearch",
+    "sha": "149e5f284fa5fe3b2dbfd05866806f4ff7afb61e",
+    "stars": 7645
+  },
+  {
+    "code": "C07",
+    "name": "Sonder9999/better-petit-planet",
+    "sha": "0bbff28cb52827abf3ae35316617a2254321de6e",
+    "stars": 69
+  }
+]

@@ -1,0 +1,232 @@
+{
+  "date": "2026-12-21",
+  "env": "Windows, Chrome headless, Node.js v22.23.1",
+  "video": [
+    {
+      "name": "960-30",
+      "w": 960,
+      "h": 540,
+      "rate": 30,
+      "n": 150,
+      "trackMs": 319,
+      "ms": 644,
+      "maxPixel": 1,
+      "info": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 960,
+          "height": 540,
+          "duration": "5.000000",
+          "nb_frames": "150"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "duration": "4.992000",
+          "nb_frames": "235"
+        }
+      ]
+    },
+    {
+      "name": "1920-30",
+      "w": 1920,
+      "h": 1080,
+      "rate": 30,
+      "n": 150,
+      "trackMs": 314,
+      "ms": 692,
+      "maxPixel": 1,
+      "info": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "duration": "5.000000",
+          "nb_frames": "150"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "duration": "4.992000",
+          "nb_frames": "235"
+        }
+      ]
+    },
+    {
+      "name": "1920-60",
+      "w": 1920,
+      "h": 1080,
+      "rate": 60,
+      "n": 300,
+      "trackMs": 382,
+      "ms": 1131,
+      "maxPixel": 1,
+      "info": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "duration": "5.000000",
+          "nb_frames": "300"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "duration": "4.992000",
+          "nb_frames": "235"
+        }
+      ]
+    },
+    {
+      "name": "3840-30",
+      "w": 3840,
+      "h": 2160,
+      "rate": 30,
+      "n": 150,
+      "trackMs": 481,
+      "ms": 1294,
+      "maxPixel": 0,
+      "info": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160,
+          "duration": "5.000000",
+          "nb_frames": "150"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "duration": "4.992000",
+          "nb_frames": "235"
+        }
+      ]
+    },
+    {
+      "name": "960-30-vp9",
+      "w": 960,
+      "h": 540,
+      "rate": 30,
+      "n": 150,
+      "trackMs": 330,
+      "ms": 483,
+      "maxPixel": 3,
+      "info": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "codec_name": "opus",
+          "codec_type": "audio"
+        }
+      ]
+    },
+    {
+      "name": "1920-30-pan",
+      "w": 1920,
+      "h": 1080,
+      "rate": 30,
+      "n": 150,
+      "trackMs": 311,
+      "ms": 778,
+      "maxPixel": 1,
+      "info": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "duration": "5.000000",
+          "nb_frames": "150"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "duration": "4.992000",
+          "nb_frames": "235"
+        }
+      ]
+    },
+    {
+      "name": "1920-30-cut",
+      "w": 1920,
+      "h": 1080,
+      "rate": 30,
+      "n": 150,
+      "trackMs": 239,
+      "ms": 793,
+      "maxPixel": 1,
+      "info": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "duration": "5.000000",
+          "nb_frames": "150"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "duration": "4.992000",
+          "nb_frames": "235"
+        }
+      ]
+    }
+  ],
+  "stream": {
+    "inputBytes": 12241894,
+    "bytes": 27658526,
+    "ms": 3008,
+    "frames": 900
+  },
+  "screenshot": [
+    {
+      "width": 1920,
+      "scope": "full",
+      "times": [
+        1554,
+        1547,
+        1597
+      ],
+      "medianMs": 1554
+    },
+    {
+      "width": 1920,
+      "scope": "corner",
+      "times": [
+        115,
+        129,
+        122
+      ],
+      "medianMs": 122
+    },
+    {
+      "width": 3840,
+      "scope": "full",
+      "times": [
+        1782,
+        1797,
+        1847
+      ],
+      "medianMs": 1797
+    },
+    {
+      "width": 3840,
+      "scope": "corner",
+      "times": [
+        129,
+        115,
+        121
+      ],
+      "medianMs": 121
+    }
+  ]
+}

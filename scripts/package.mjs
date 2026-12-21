@@ -1,0 +1,32 @@
+import {zipSync,unzipSync} from 'fflate';
+import {createHash} from 'node:crypto';
+import {readFileSync as read,writeFileSync as write} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+process.chdir(fileURLToPath(new URL('..',import.meta.url)));
+const modulePaths=(folder,names)=>names.split(' ').map(name=>folder+'/'+name+'.mjs');
+const docs=['README.md','LICENSE','docs/integration.md','docs/compatibility.md','docs/verification.md','docs/video.png','docs/ranking.json','docs/samples.json','docs/measurements.json'];
+const app=['dist/MIU.html','dist/miu.js','dist/THIRD-PARTY.txt'];
+const source=[...docs,'.gitignore','package.json','package-lock.json','src/index.html','src/style.css',
+  ...modulePaths('src','app browser chunks cli codec core demo engine formats images locale motion open sdk video worker'),
+  ...modulePaths('scripts','build package'),
+  ...modulePaths('tests','benchmark core.test interop ocr public stream ui video')];
+const bridge=[...docs,...app,...modulePaths('src','core formats open')];
+function pack(name,files){
+  const tree={};
+  for(const f of files){
+    const contents=read(f);
+    assert(contents.length>0,f);
+    tree['MIU/'+f]=new Uint8Array(contents);
+  }
+  const path='dist/'+name+'.zip';
+  write(path,zipSync(tree,{level:6}));
+  const recovered=unzipSync(read(path));
+  assert.deepEqual(Object.keys(recovered).sort(),Object.keys(tree).sort());
+  for(const [k,v] of Object.entries(recovered))assert(Buffer.from(v).equals(tree[k]),k);
+  console.log(name,files.length,'files verified');
+  return path;
+}
+const artifacts=[...app,pack('MIU-source',source),pack('MIU-integrations',bridge)];
+const sums=artifacts.map(path=>createHash('sha256').update(read(path)).digest('hex')+'  '+path.slice(5));
+write('dist/SHA256SUMS.txt',sums.join('\n')+'\n');

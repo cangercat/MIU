@@ -1,0 +1,624 @@
+[
+  {
+    "code": "A01",
+    "url": "https://github.com/afterschoolstudio/Depot/blob/11a0b5a6a2fcfc625df3ba011d6b22c95c2800ea/images/depot_screenshot.png",
+    "sha256": "a657464090865acecd50223b4082d25fd6b98da1e1e7206654551e076c342eba",
+    "width": 3104,
+    "height": 1980,
+    "type": "image/png"
+  },
+  {
+    "code": "A02",
+    "url": "https://github.com/KarpTheMagikarp/ArmyOfOne/blob/18cfff0be33ec5f627ffc512acfb99cd49d21384/docs/video-thumb.jpg",
+    "sha256": "429a646d32466ea4555a0c07e40f44e57721afe6b25218eea3e33b51b241217e",
+    "width": 1280,
+    "height": 720,
+    "type": "image/jpeg"
+  },
+  {
+    "code": "A03",
+    "url": "https://github.com/Summer-Neko/NekoGame/blob/ee809cc55421cce94de6bce5eff5630285099588/docs/screenshots/01-overview.png",
+    "sha256": "e6303410806ad606c778a95a34ed6e038c279daa83be61e6b4f6e411ecc9d989",
+    "width": 1251,
+    "height": 701,
+    "type": "image/png"
+  },
+  {
+    "code": "A04",
+    "url": "https://github.com/Stry233/PetitMaker/blob/b334d02681a93476af30f55582883b2c6470b141/docs/media/item-showcase.png",
+    "sha256": "f9b6bb007cf8e7b15d4da94e064bcaae0ee13cf5011061be322d501bfcf8fb30",
+    "width": 1860,
+    "height": 772,
+    "type": "image/png"
+  },
+  {
+    "code": "A05",
+    "url": "https://github.com/narirysu1971/tallyforge/blob/b2f657e496aead1b587e2fcbc32302419cff0e34/docs/02-market-prices.png",
+    "sha256": "5ba4ce52fcfcc4c62968cf7f1424e2e6da95c72009df9252821d52746d2a5a1f",
+    "width": 1600,
+    "height": 1040,
+    "type": "image/png"
+  },
+  {
+    "code": "A06",
+    "url": "https://github.com/noccu/umamusu-translate/blob/19f6a1d91a727f608c05db4d6b6fb640d4e665df/docs/guide_git_update.png",
+    "sha256": "18801824605a0c85638020da2a82cfc98e8ad3cefc4481c574f47df1375c289f",
+    "width": 1656,
+    "height": 667,
+    "type": "image/png"
+  },
+  {
+    "code": "A07",
+    "url": "https://github.com/TheoBIET/OpenVI/blob/015394dd6b3264337bd38309b1f2b24510648945/docs/media/live-day.webp",
+    "sha256": "0f3bbe8986b23e5e0839fd0b42c91b24488cbff79b88a03cfa718be3aa226c56",
+    "reject": "ANIMATED"
+  },
+  {
+    "code": "A09",
+    "url": "https://github.com/hl845740757/BigCat/blob/69ffbf4fbe627287d14008715775ebdc41d263fd/docs/res/ynote_20230530114241.jpg",
+    "sha256": "8855ac504bb01c575870264ed2b9fce015dcc00ed6b3a79957e11910946c11ae",
+    "width": 1080,
+    "height": 2316,
+    "type": "image/jpeg"
+  },
+  {
+    "code": "A10",
+    "url": "https://github.com/oneroomlife/blyy/blob/e8c7d2f9e00b35ba0661c66225249196956230f7/docs/screenshots/%E7%9C%8B%E5%9B%BE%E8%AF%86%E8%88%B0%E5%A8%98.png",
+    "sha256": "0b2353298267694593aed1a12a6fa45ffa9b9cc444075238c2969d788f5b3289",
+    "width": 1080,
+    "height": 2560,
+    "type": "image/png"
+  },
+  {
+    "code": "A12",
+    "url": "https://github.com/user-attachments/assets/89877a2f-1c47-488d-abd2-9143764647b7",
+    "sha256": "776d32e7f1e6e580f5aeda47df5a2ed6f4ed0e8af84c932e5df84997cb8d08dd",
+    "width": 415,
+    "height": 377,
+    "type": "image/png"
+  },
+  {
+    "code": "A13",
+    "url": "https://github.com/bbbbbr/gimp-tilemap-gb/blob/23a91da48dc862d6f2c796d098dd6be859da8887/info/gimp-tilemap-plugin-screenshot.png",
+    "sha256": "ed95c8268cc8c05d264b2f5541cfb930541c9902dea7ae381626e3d671d8b64f",
+    "width": 963,
+    "height": 733,
+    "type": "image/png"
+  },
+  {
+    "code": "A14",
+    "url": "https://github.com/janikowski-dev/Chronicle/blob/622d9bc11a5a873dd8ff2d9cdd315b36d78f7b7d/Assets/Dialogue_System_Overview.png",
+    "sha256": "d75e47a48c28cb19f94aa5406e3e8d5afafc2e40c9bf00450e479869f214da16",
+    "width": 1515,
+    "height": 1112,
+    "type": "image/png"
+  },
+  {
+    "code": "A15",
+    "url": "https://github.com/apollyon-sys/wardogs-calculator/blob/9a6ff05f187b88feb312bede42cadc7d39172f40/assets/preview.png",
+    "sha256": "599fc6c846b6b35e6bb57f2ee81234fb255d480efcccd696b2b9ae39613b8c5d",
+    "width": 2559,
+    "height": 1439,
+    "type": "image/png"
+  },
+  {
+    "code": "A24",
+    "url": "https://github.com/DranakCorps-bot/EQBuddy/blob/cfb1fe267358ad61b1860191fa1daf496095900f/docs/screenshots/mobile-map-phone.png",
+    "sha256": "2b95092886c26a571ad4b277232e9330735f3d2297e51b9ee742c91b8228c495",
+    "width": 1476,
+    "height": 2532,
+    "type": "image/png"
+  },
+  {
+    "code": "A25",
+    "url": "https://github.com/kxtools/kx-trainer-free/blob/f2f917fcc2cb567d8163a5c85ebbebb50299922e/images/kx_trainer_free_imgui_v3.png",
+    "sha256": "293b597ff5ccc9aba80dbfcdbbe29e61d9c6aef621ddab43275ed07d3dbbd268",
+    "width": 873,
+    "height": 870,
+    "type": "image/png"
+  },
+  {
+    "code": "A26",
+    "url": "https://github.com/user-attachments/assets/42938c58-fb40-4ce3-ac80-582d2699c9a9",
+    "sha256": "17a226cbb6d81b04ae4f8a481a00083b1f2ba62f26e506921dd15aa8740f2266",
+    "width": 1434,
+    "height": 934,
+    "type": "image/png"
+  },
+  {
+    "code": "A27",
+    "url": "https://github.com/MoguJunn/endfield-gacha/blob/9c8eae94c6f5682776952bb96982d8cda873eb52/docs/screenshots/homepage.png",
+    "sha256": "b7c892d617218bdfbf56cbcbe84c9d228ca7956c03ec1a4d703d55a83b7f4b0e",
+    "width": 1440,
+    "height": 900,
+    "type": "image/png"
+  },
+  {
+    "code": "A28",
+    "url": "https://github.com/qry6868/PBZ-Editor/blob/a5c3fda7dc938e4a6d3e30778dc68e5943d4e982/docs/screenshots/03-saved.zh-CN.png",
+    "sha256": "8de33f8fc262f3b6f11f4c82896e38f84dd24881284a3357b76d3805a3d0025d",
+    "width": 1360,
+    "height": 900,
+    "type": "image/png"
+  },
+  {
+    "code": "A29",
+    "url": "https://github.com/Ker0el/UnrealEngine-Chinese/blob/d756d79fd78bd691059280096bf72e9ae1eebddc/Docs/panel.png",
+    "sha256": "da60d6ff5f12ddbe5d7681f9a0fba245e87753ede3810315bd4c238faa6a7787",
+    "width": 1213,
+    "height": 1148,
+    "type": "image/png"
+  },
+  {
+    "code": "A31",
+    "url": "https://github.com/paradoxie/saveeditor/blob/f5e526901181c9f736a18d71bd36f90fa426c5e7/public/images/games/oneshot.webp",
+    "sha256": "72b858724a1473ff898deca5edf019ae585361ef36b050e0c0b319fed448ccce",
+    "width": 1448,
+    "height": 1086,
+    "type": "image/webp"
+  },
+  {
+    "code": "A32",
+    "url": "https://github.com/kamilcieslik/gothic-remake-lockbreaker/blob/b820c50e970cef4ea7c3e0192b48c296a0d44a56/demo-desktop.png",
+    "sha256": "67b5722eeca726e7c0b46816d1255361cc909d48c98a310ee46ec2dc5cd8e474",
+    "width": 1110,
+    "height": 1128,
+    "type": "image/png"
+  },
+  {
+    "code": "A33",
+    "url": "https://github.com/bbbbbr/gimp-tilemap-helper/blob/08b9c82ebc9891f48eeaed68c2ffcfefda991843/info/Screenshot.png",
+    "sha256": "3b05243247abd0cf22d2d4e4ba113b9f0100c8ead93141ca815009f08bff2c88",
+    "width": 652,
+    "height": 626,
+    "type": "image/png"
+  },
+  {
+    "code": "A34",
+    "url": "https://github.com/user-attachments/assets/19b4fbc5-87bb-48b1-bca3-4c016391e6be",
+    "sha256": "b4a7607b0cb48a62a7f42f721924a0baca71847b4bb11b5d47631859fe1cc357",
+    "width": 1280,
+    "height": 720,
+    "type": "image/png"
+  },
+  {
+    "code": "A35",
+    "url": "https://github.com/thequantumfalcon/spirescope/blob/56a7ce452f7c9d688731316958cbfdebbab0071f/docs/screenshot-dashboard.png",
+    "sha256": "3d3e8cebbd6f851552bc70d466e89d4b7dba9d59324eff0e6a164e4887b8d6f2",
+    "width": 1024,
+    "height": 862,
+    "type": "image/png"
+  },
+  {
+    "code": "A36",
+    "url": "https://github.com/smlu/Urgon/blob/35b98178787c33957886d701f31e3a86ee0a8fd3/docs/images/babobj3.png",
+    "sha256": "f7e74f2e60dc6ae9ae2ad924caec2cb4ed596090c56f7917a887ece283fe2117",
+    "width": 2115,
+    "height": 1225,
+    "type": "image/png"
+  },
+  {
+    "code": "A37",
+    "url": "https://github.com/dneverson/fallout-shelter-save-editor/blob/9d41e84dd96bc66c6b8bc793c0aecb52ff6a939e/docs/screenshots/dwellers.png",
+    "sha256": "5a85dc6509e3f8e6a42b374a48e38bcf62772581648f6425a012e6114a103775",
+    "width": 1544,
+    "height": 1276,
+    "type": "image/png"
+  },
+  {
+    "code": "A38",
+    "url": "https://github.com/Sepd0x/pickroute/blob/d57beabade775e6c99e42d99e3413814938e181b/docs/screenshots/regions.png",
+    "sha256": "cda10d4eef0bbf4907a2abbeb67530af0b6eb3e85d9e4f6ca885513546577817",
+    "width": 2480,
+    "height": 1600,
+    "type": "image/png"
+  },
+  {
+    "code": "A39",
+    "url": "https://github.com/Fluffy-SC2013/fluffy-open-scp/blob/91c86cb66f1357df0c01476ec8a2e6a2c6b04e37/docs/assets/publicity/zh-CN/overview.png",
+    "sha256": "f640a5c361e7047b44830124935677e4c5b5443b2837790e53a1b35692ac88b6",
+    "width": 1910,
+    "height": 1128,
+    "type": "image/png"
+  },
+  {
+    "code": "A42",
+    "url": "https://github.com/MurasakiYou/silver-palace-bureau/blob/ee41e1a9f19372fbed9f09f012293aa6bff012a0/docs/images/settings-en.png",
+    "sha256": "333a356a49840598672d341036d5ad2000c906f44e63287c9c956050577e7a24",
+    "width": 507,
+    "height": 920,
+    "type": "image/png"
+  },
+  {
+    "code": "A43",
+    "url": "https://github.com/powerfulrac/fortnite-pirate-token-guide/blob/9235984fdb0f7a0b361e06d88da12c259cdbdbea/assets/routes.png",
+    "sha256": "dcd8fb4cc9c0ab38fdca6f8bf20419d5a351f4e14a273cffb9e6e9b53958e4e6",
+    "width": 1280,
+    "height": 648,
+    "type": "image/png"
+  },
+  {
+    "code": "A45",
+    "url": "https://github.com/osyka-yuri/renderpilot/blob/80b4172f076e94e4ec9a36890bdb2828daf5e7a9/docs/screenshot.webp",
+    "sha256": "87b076f00d290bcc89cdcdb72199923bf9034d00a2a6b9d9b380b10c1972a20d",
+    "width": 1924,
+    "height": 1397,
+    "type": "image/webp"
+  },
+  {
+    "code": "A46",
+    "url": "https://github.com/theGreyWanderer-uc/tgwUltima9GL/blob/fe6c2c9edd8bc5cd8e1bf958bc88c333d793b5b6/website/public/screenshots/u9-0-after.png",
+    "sha256": "9093ddff69f40c974345dd715c6156b657b3d6c81f39e92f36314904fbbf09de",
+    "width": 1920,
+    "height": 1080,
+    "type": "image/png"
+  },
+  {
+    "code": "A47",
+    "url": "https://github.com/byronrosas/grapken-core/blob/c23a64027182b6fb599eb0c2988682cd435562fa/public/LandingGrapkenExample.png",
+    "sha256": "06e84fad5ac05729c3ee3412e24a73574f138645bb2d476154a39f313b2f82a8",
+    "width": 1691,
+    "height": 795,
+    "type": "image/png"
+  },
+  {
+    "code": "A48",
+    "url": "https://github.com/U-LF/Stellaris-Overseer/blob/9880310e222e6d0b2e90352297fa5a3a85516a71/docs/screenshots/overview.png",
+    "sha256": "10c5f42dd84387fa75b73989b9e104d34c710623a618eabdfc70fe8e85f290e0",
+    "width": 1920,
+    "height": 1080,
+    "type": "image/png"
+  },
+  {
+    "code": "A50",
+    "url": "https://github.com/AndroidSix/TapMakerWork/blob/b069ed113a7e79a2859b724e131aef8b2ebe2400/docs/guide/step-reconnect.png",
+    "sha256": "7d36105a90f17844723fc7d17b5c96535884c2d12e421f50f12d1d74ce9a1013",
+    "width": 1024,
+    "height": 625,
+    "type": "image/jpeg"
+  },
+  {
+    "code": "B01",
+    "url": "https://github.com/obsproject/obs-studio/blob/8057a2e642bd3700d3ace9dce987e12d3c99b0b8/plugins/mac-virtualcam/src/common/data/placeholder.png",
+    "sha256": "1e61418a7f2a8326ab9e67b6d8445caf85532a2e4bf40a79e7f11913afadde79",
+    "width": 1920,
+    "height": 1080,
+    "type": "image/png"
+  },
+  {
+    "code": "B02",
+    "url": "https://github.com/MaaAssistantArknights/MaaAssistantArknights/blob/6b6be722bf3b3c9d36b00a7b0531391648983e90/docs/.vuepress/public/images/en-us/combat-start-interface-example.png",
+    "sha256": "a83a793876c3afa8f7a19c6e1f8d68ca1d494f9eed75d9ffced5d81f47f31639",
+    "width": 960,
+    "height": 700,
+    "type": "image/png"
+  },
+  {
+    "code": "B03",
+    "url": "https://github.com/babalae/better-genshin-impact/assets/15783049/57ab7c3c-709a-4cf3-8f64-1c78764c364c",
+    "sha256": "a46b86cb7598eea71c90b1068de05c6a445dbb7600c59e6a17bb1fd7e395d7a5",
+    "width": 1913,
+    "height": 1052,
+    "type": "image/jpeg"
+  },
+  {
+    "code": "B04",
+    "url": "https://github.com/moesnow/March7thAssistant/blob/d6dc741f7d7192fde75a6547e813a269893108c6/assets/screenshot/README.png",
+    "sha256": "6780d49b72c044ce628320da034b545adc97272e112751e419371fc69b619855",
+    "width": 2400,
+    "height": 1350,
+    "type": "image/png"
+  },
+  {
+    "code": "B06",
+    "url": "https://github.com/mg-chao/snow-shot/blob/788303e2cb82e252e21e3dfaf5fa48a8f2dea708/snow_shot/packaging/msix/Assets/Square150x150Logo.scale-400.png",
+    "sha256": "6783f3d0e02e5cd422ce234dddcb30a1c043dd4c24532bc3ec6a8abe06a3291c",
+    "width": 600,
+    "height": 600,
+    "type": "image/png"
+  },
+  {
+    "code": "B07",
+    "url": "https://github.com/PCL-Community/PCL-CE/blob/152b548f0d6dfafd0992cb2b11e4f9f203090ff4/PCL.Launcher/Assets/Images/Heads/Yunmoan.jpg",
+    "sha256": "394d79dc056665df99b8ab0b392c45453db95ac2bedcd38b92136e97fe476874",
+    "width": 2560,
+    "height": 2560,
+    "type": "image/jpeg"
+  },
+  {
+    "code": "B08",
+    "url": "https://github.com/user-attachments/assets/d1704d44-fadd-4672-aade-c09584b7f16c",
+    "sha256": "2da5ec149db460c742d98d4619a7058a4b4453bcd1bb511025644fec22652104",
+    "width": 1778,
+    "height": 1001,
+    "type": "image/webp"
+  },
+  {
+    "code": "B09",
+    "url": "https://github.com/LmeSzinc/StarRailCopilot/blob/16f49e3192099f51e1be064289857a6c043d7018/doc/README.assets/gui_en.png",
+    "sha256": "2f93f9fb3b6d04a0c8ff2621333d4738fd4e3cff72525388fa9a626f4e2e967a",
+    "width": 1280,
+    "height": 824,
+    "type": "image/png"
+  },
+  {
+    "code": "B10",
+    "url": "https://github.com/biuuu/genshin-wish-export/blob/c4675ab9c359ce87cd9987d4bd0c5b2ea84a7e0c/docs/preview.png",
+    "sha256": "acb0b35054c623812fc2790a622c41f48ff8a5f770d8e2932167010688365fcc",
+    "width": 1222,
+    "height": 696,
+    "type": "image/png"
+  },
+  {
+    "code": "B11",
+    "url": "https://github.com/alejandrobujan/tendedero/blob/e22a63f7bef9c3986bee8a755d82515678a99b17/docs/images/az/hero-dark.png",
+    "sha256": "455c50aafe30c3e3734bd7af81be78c3b6866a0aed4334378bab18d7a726e038",
+    "width": 2400,
+    "height": 1280,
+    "type": "image/png"
+  },
+  {
+    "code": "B12",
+    "url": "https://github.com/Project-N-E-K-O/N.E.K.O/blob/c0213e84c8e4acb29a1e2ad1add306222255593a/tests/test_inputs/screenshot.png",
+    "sha256": "afa47b1f5b4b2fe31c7e5dfebad08e703c99a426bf015a163335c0565b93a284",
+    "width": 1919,
+    "height": 1079,
+    "type": "image/png"
+  },
+  {
+    "code": "B13",
+    "url": "https://github.com/KartikLabhshetwar/better-shot/blob/0e005e9ce4bcf0c35f6672367e659039bbb85f90/Resources/Onboarding/screenshot-demo.png",
+    "sha256": "efee065d3cee3d5158dfab1c66ed70760781a9610ba9adc5392731fd75fe84f7",
+    "width": 1120,
+    "height": 630,
+    "type": "image/png"
+  },
+  {
+    "code": "B14",
+    "url": "https://github.com/TCNOco/TcNo-Acc-Switcher/blob/f29543d6ec98a4015cf6d0845cadd50c8fc0c22c/other/img/DownloadLatestNEW.png",
+    "sha256": "921bd57452b1c144e52982057afa5a00ef2c69842f47c5065bfea90edba9a863",
+    "width": 700,
+    "height": 140,
+    "type": "image/png"
+  },
+  {
+    "code": "B15",
+    "url": "https://github.com/sganggs/Stronghold-Protocol/blob/8c3c6696019b86a3c2340ff0382a557762913ea2/docs/img/theme-guide/regulation-slots.jpg",
+    "sha256": "e4b75568a48262875c726a5410822e9cb9762c9ab91f6eedd4f5cfe700668b6d",
+    "width": 1600,
+    "height": 900,
+    "type": "image/jpeg"
+  },
+  {
+    "code": "B16",
+    "url": "https://github.com/CollapseLauncher/Collapse/blob/153c408b6136a531bfcfc206c3e38f84aba5fedb/CollapseLauncher/Assets/Images/GameMascot/AiHappy-MonoTransparent.png",
+    "sha256": "0374471938eff11f02e6738f65d65ba3984800cbb99cde4a87ab864ed1b9a3f7",
+    "width": 1280,
+    "height": 1032,
+    "type": "image/png"
+  },
+  {
+    "code": "B17",
+    "url": "https://github.com/CM-idea/SnowAir/blob/e90bfe763661a87efe9f41f39462a9d72c399578/images/quick-translate.png",
+    "sha256": "d06a309e1f6e50d012996b44b1fe05db562adcc6905093f4825c6fb208cfbc81",
+    "width": 1244,
+    "height": 798,
+    "type": "image/png"
+  },
+  {
+    "code": "B18",
+    "url": "https://github.com/OneDragon-Anything/StarRailOneDragon/blob/1ffd7e082c38bcdb559d2c0a194191ae21514ef0/.github/wiki/sr_app.png",
+    "sha256": "d930a7007ac7dd8b668f6e3218c2e3359270cc5e9fabca7b07604c4717eac753",
+    "width": 960,
+    "height": 700,
+    "type": "image/jpeg"
+  },
+  {
+    "code": "B19",
+    "url": "https://github.com/MadeBaruna/paimon-moe/blob/cfbce3b75a76aff4f2084f6da7c6e1a5dd5cd02a/static/images/events/To%20the%20Looking-Glass%20the%20Mademoiselle%20Said%201.png",
+    "sha256": "6edb3bdbf8efd8880bc73149b83ce3667fb02e4bc58fc363cd61e64a0cb3b0c4",
+    "width": 1200,
+    "height": 675,
+    "type": "image/webp"
+  },
+  {
+    "code": "B20",
+    "url": "https://github.com/user-attachments/assets/fc1decdc-a589-43a2-b965-2d8151d0975f",
+    "sha256": "242d4248d149efa61b2734262226c3e881e70dd2f2976699be1542d54272efa0",
+    "width": 2000,
+    "height": 1000,
+    "type": "image/png"
+  },
+  {
+    "code": "B23",
+    "url": "https://github.com/MrTangLuyao/sniplite/blob/6f20f64e8d06820bb2db0777b24eafe1b4ea7dae/pics/zh/demo-long.png",
+    "sha256": "eaf0f2f9d38c62c1a1b48a286c06e93fb67ef062470233801473f1c9fe90a6cd",
+    "width": 1200,
+    "height": 750,
+    "type": "image/png"
+  },
+  {
+    "code": "B25",
+    "url": "https://github.com/lacymorrow/crossover/blob/d9db2a04d18c51dd4394b2c115e77b9a0b3ed76e/docs/changelog/media/site-redesign/pro-section-preview-dark.png",
+    "sha256": "9c111dd531f6c74b6470cbdaf2403c30f00005925cfadf4332915e92baadd69c",
+    "width": 1440,
+    "height": 854,
+    "type": "image/png"
+  },
+  {
+    "code": "B26",
+    "url": "https://github.com/wormtql/genshin_artifact/blob/ca32cf53cc4dc0484f0c2fea56bfb49d0946dce0/src/images/artifacts/Flowerof%20ParadiseLost_flower.png",
+    "sha256": "dd28ecfc6dd05e44e328bb439a884c6b48012c00c72e0906673a7da14b81abbe",
+    "width": 256,
+    "height": 256,
+    "type": "image/png"
+  },
+  {
+    "code": "B27",
+    "url": "https://github.com/isHarryh/Ark-Pets/blob/74c4abd88f5e66bfae772ad5a97283ba64d3c70b/docs/imgs/demo_2.png",
+    "sha256": "61ae7a62d6038c42f740857683454869e7888e7a2e052f57da96da7494d3d21c",
+    "width": 600,
+    "height": 400,
+    "type": "image/png"
+  },
+  {
+    "code": "B28",
+    "url": "https://github.com/YuehaiTeam/cocogoat/blob/8a00749ee3c54bac4b6c984037b6a11bf7ab57f4/src/assets/images/paimon.png",
+    "sha256": "410d3263cb16266261e66cfd9c3f7d207a7221fff5ec73fd83b8be1468415c25",
+    "width": 248,
+    "height": 288,
+    "type": "image/png"
+  },
+  {
+    "code": "B29",
+    "url": "https://github.com/realskyrin/capcap/blob/e15e7b6693c13f2baf6e8c7af2a211eb01053385/images/window-snap.png",
+    "sha256": "c72ce11b0eb55d7868e57c99598e805109e81b29871a9d071503bbb40b56cee4",
+    "width": 2284,
+    "height": 1248,
+    "type": "image/png"
+  },
+  {
+    "code": "B30",
+    "url": "https://github.com/CMHopeSunshine/LittlePaimon/blob/3b2e89fa66bd3a6254afae38538403844c83e02a/LittlePaimon/plugins/Genshin_Calendar/template/sy.jpg",
+    "sha256": "49b6fc4fd2b7d396619ac7a14b51292a7b6f9d07d27209ba61d34a40ff59ec11",
+    "width": 1090,
+    "height": 390,
+    "type": "image/jpeg"
+  },
+  {
+    "code": "B31",
+    "url": "https://github.com/user-attachments/assets/97fe5498-ea11-42af-ab09-f4c5f46ef4b0",
+    "sha256": "fa3ac359054fff0a90789f2c38560a215cf7ccdf2b355e8cc71ca9a22a579b1f",
+    "width": 512,
+    "height": 512,
+    "type": "image/png"
+  },
+  {
+    "code": "B32",
+    "url": "https://github.com/frzyc/genshin-optimizer/blob/f9aa74f3883dff041a9ffe17a8c72675158972c8/libs/zzz/assets/src/gen/wengines/BashfulDemon/big.png",
+    "sha256": "59c8f9d5ad1d3ecf0b22154e69294059fe3d67fedfde8045ed26c8ef2a6fafcb",
+    "width": 256,
+    "height": 256,
+    "type": "image/png"
+  },
+  {
+    "code": "B34",
+    "url": "https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/4492c1e4ef71a4345fb964d612605af73c1f4c93/src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/Assets/InAppLogo.png",
+    "sha256": "b86dda6feb96e7fbe6ece7153a1e489d567e4ec72ac4d5ab9292994ba031e4f2",
+    "width": 1476,
+    "height": 1476,
+    "type": "image/png"
+  },
+  {
+    "code": "B37",
+    "url": "https://github.com/KimigaiiWuyi/GenshinUID/blob/0ea2aa5417594aef66acd0d3621d23015741e81b/GenshinUID/genshinuid_enka/count_texture2d/title_2.png",
+    "sha256": "b46f75f213a2a59a3f6cb3f452aba58130fa1a63b60e9e4e853f4a5639c19153",
+    "width": 1600,
+    "height": 600,
+    "type": "image/png"
+  },
+  {
+    "code": "B39",
+    "url": "https://github.com/AUTO-MAS-Project/AUTO-MAS/blob/b3b79d9382e91732f7c596815c23979299aa9de0/res/images/Home/BannerDefault.png",
+    "sha256": "4e3869a2f428a82fbb8a415c70abc90d11fcf1fb357b040566fb0f757ef75163",
+    "width": 1920,
+    "height": 1080,
+    "type": "image/png"
+  },
+  {
+    "code": "B40",
+    "url": "https://github.com/Playa-Cyrene/Cyrene-Agent/blob/a590675e8b59be4abcc51530d2755e6c013230c6/docs/image/preview.png",
+    "sha256": "44052cb1c439a2105fc82b9fbb745f4aa9a572149461bb1a8722c5a9eb85215b",
+    "width": 1670,
+    "height": 940,
+    "type": "image/png"
+  },
+  {
+    "code": "B43",
+    "url": "https://github.com/shadorki/genshin-impact-wish-simulator/blob/34f667009a94acf1f8485aef48d2087b99785df4/docs/0236cba43ee34e7100a781778c9f1bc3.png",
+    "sha256": "55868aef1bd2b7c671105dcdddce511ef518fc0ab1f45f7b92a8f98875ad3740",
+    "width": 1920,
+    "height": 1080,
+    "type": "image/png"
+  },
+  {
+    "code": "B44",
+    "url": "https://github.com/user-attachments/assets/fccde7c3-c2ec-4d26-bd94-ed36b6f4c231",
+    "sha256": "dd6ae1f13c7019cc1d73ce27837b327ffb8f71a69a04762d1670520f6a7e8194",
+    "width": 1346,
+    "height": 1423,
+    "type": "image/png"
+  },
+  {
+    "code": "B46",
+    "url": "https://github.com/RafaelGoulartB/Heronite/blob/8bde3aa29b8fa770e9bb6c0307a9875e5949142d/packaging/linux/screenshots/console.png",
+    "sha256": "edbb5dce371e66e12cb6d3a630fa738e5f42e08f8316f3c0c0fa908428a23370",
+    "width": 1920,
+    "height": 1080,
+    "type": "image/png"
+  },
+  {
+    "code": "B47",
+    "url": "https://github.com/ArkMowers/arknights-mower/blob/a45297cadb7e5fa3d2d430e7bdf63ee29c2209ea/img/settings.png",
+    "sha256": "605e5afad62e275bc1d8ccd53aa3fa381d2618865af3a4a3d567719feb98e55e",
+    "width": 1435,
+    "height": 911,
+    "type": "image/png"
+  },
+  {
+    "code": "B49",
+    "url": "https://github.com/user-attachments/assets/60a16100-5edc-4543-9a35-daf05b1e244e",
+    "sha256": "d6a13d37f92d5942894d76750471a28fd6e4f80b52197bb393cfd6c97bcffbe5",
+    "width": 580,
+    "height": 505,
+    "type": "image/png"
+  },
+  {
+    "code": "B50",
+    "url": "https://github.com/TwintailTeam/TwintailLauncher/blob/36d23d48c6158a42bee787319975959ffc555944/screenshots/linux/pic01.png",
+    "sha256": "5573aafabe8fec6a98773a7730b3be9f2f726259524ea20fe1a86e3c04da1ae2",
+    "width": 1350,
+    "height": 790,
+    "type": "image/png"
+  },
+  {
+    "code": "C01",
+    "url": "https://github.com/ShareX/ShareX/blob/9a806cad31da045b8d474f406a2ddc20280a86df/ShareX.Setup/MicrosoftStore/Assets/LargeTile.scale-400.png",
+    "sha256": "52c91a99728f5c63c3a890ad99d25bea9ebee543b9df8da903c600ff64116670",
+    "width": 1240,
+    "height": 1240,
+    "type": "image/png"
+  },
+  {
+    "code": "C02",
+    "url": "https://github.com/flameshot-org/flameshot/blob/ef602a517080ba08ac98bdde43a44e9989b19105/data/img/preview/usageStatic.png",
+    "sha256": "aa4a762a666f0080f837941e2b0fd87b64b2ecc1f31f3b98bd06d9a78cd2c4ae",
+    "width": 877,
+    "height": 426,
+    "type": "image/png"
+  },
+  {
+    "code": "C03",
+    "url": "https://github.com/hiroi-sora/Umi-OCR/assets/56373419/fc2266ee-b9b7-4079-8b10-6610e6da6cf5",
+    "sha256": "89c99930eb04a1acf388a5dccb6b8e844fb81c19f790165e5cd69ba721f0ad7a",
+    "width": 1435,
+    "height": 850,
+    "type": "image/png"
+  },
+  {
+    "code": "C04",
+    "url": "https://github.com/CapSoftware/Cap/blob/992c850f8dfd15cd28855019c95cefead19e5d52/apps/desktop-gpui/docs/hdr-screenshot.png",
+    "sha256": "1784283150b537065cd264040e488de67fae9f1551b1f4423ecac9502b1ceb2e",
+    "width": 990,
+    "height": 654,
+    "type": "image/png"
+  },
+  {
+    "code": "C07",
+    "url": "https://github.com/user-attachments/assets/4e0403d0-cb42-4bc4-b766-2498db4b938a",
+    "sha256": "bbe3071649fc77c0f14e9feab1c428fd50c232fac1f319916587880720fb8db9",
+    "width": 1080,
+    "height": 1920,
+    "type": "image/jpeg"
+  }
+]

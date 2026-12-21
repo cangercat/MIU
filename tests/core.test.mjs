@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {redact,corner,clip,candidates,mergeDetections,normalizeFilename} from '../src/core.mjs';
+import {at,place,tracker,frameBoxes} from '../src/motion.mjs';
+import {inspect} from '../src/formats.mjs';
+import {blobWriter} from '../src/chunks.mjs';
+import {createCanvas,loadImage} from '@napi-rs/canvas';
+import {mkdtempSync,readFileSync,writeFileSync,unlinkSync,rmdirSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+const img={data:new Uint8ClampedArray(8*4*4).fill(69),width:8,height:4};
+const b={x:2,y:1,width:2,height:2};
+test('outward rounding clips only to visible pixels',()=>{
+  assert.deepEqual(clip({x:-.5,y:1.4,width:2.6,height:1.1},8,4),{x:0,y:1,width:3,height:2});
+  for(const dims of [[1,1],[1080,1920],[3840,2160]]){
+    const box=corner(...dims);assert.equal(box.x+box.width,dims[0]);assert.equal(box.y+box.height,dims[1]);
+  }
+});
+test('opaque mask, independent copy, unchanged neighbours',()=>{
+ const out=redact(img,[b]);
+ for(let i=0;i<32;i++){
+  const black=[10,11,18,19].includes(i);
+  assert.deepEqual([...out.data.subarray(4*i,4*i+4)],black?[0,0,0,255]:[69,69,69,69]);
+ }
+ assert(img.data.every(n=>n===69));
+ assert.equal(normalizeFilename(3),'redacted-003.png');
+});
+test('fail closed on missing masks, malformed images and out-of-bounds input',()=>{
+ for(const boxes of [[],[null],[{...b,x:8}],[{...b,x:NaN}],[{...b,width:0}],Array(257).fill(b)])assert.throws(()=>redact(img,boxes));
+ for(const width of [0,1.2,0xffffffff,7])assert.throws(()=>redact({...img,width},[b]));
+ assert.throws(()=>inspect(Buffer.from('<script>untrusted</script>')));
+});
+test('animated WebP and APNG are rejected before decoding',()=>{
+ const bytes=Buffer.alloc(64);
+ bytes.write('RIFF');bytes.write('WEBPVP8X',8);bytes[20]=2;
+ assert.throws(()=>inspect(bytes),/ANIMATED/);
+ const png=createCanvas(30,30).toBuffer('image/png');png.write('acTL',37);
+ assert.throws(()=>inspect(png),/ANIMATED/);
+});
+test('split labels and digit groups produce only geometry and classification',()=>{
+ const tsv=['UID:', '8123','40091'].map((t,i)=>[5,1,1,1,1,i,40+i*40,40,36,13,92,t].join('\t')).join('\n');
+ const hits=candidates(tsv,{x:4,y:2},1,280,90);
+ assert.equal(hits.length,1);assert.equal(hits[0].kind,'uid');
+ assert(!JSON.stringify(hits).includes('8123'));
+ assert.equal(mergeDetections([...hits,...hits]).length,1);
+});
+test('linear interpolation, edge hold, padding and keyframe replacement',()=>{
+ const end={...b,x:6};
+ const tr=place(b,2,end);
+ assert.deepEqual(at(tr,1),{...b,x:4});assert.deepEqual(at(tr,-1),b);
+ assert.deepEqual(at(tr,30),end);assert.deepEqual(at(b,3),b);
+ const next=place(tr,2,{...b,x:5});assert.equal(next.keys.length,2);assert.equal(at(next,2).x,5);
+ assert.equal(at(tr,2).x,6);
+ assert.deepEqual(frameBoxes([tr],1,8,4),[{x:1,y:0,width:7,height:4}]);
+});
+test('tracking detects motion, refuses low detail and stops at a scene cut',()=>{
+ function frame(offset){
+  const c=createCanvas(220,100),x=c.getContext('2d');x.fillStyle='black';x.fillRect(0,0,220,100);
+  if(offset!==undefined){x.fillStyle='white';x.font='bold 19px Arial';x.fillText('UID 800683',offset,52)}
+  return x.getImageData(0,0,220,100);
+ }
+ const area={x:10,y:31,width:122,height:27};
+ assert.throws(()=>tracker(frame(),area),/LOW_DETAIL/);
+ const search=tracker(frame(10),area);assert.equal(search(frame(22)).x,22);
+ assert.equal(search(frame()),null);
+});
+test('a hard cut holds the preceding mask, then jumps on the first new frame',()=>{
+  const track=place({...b,stopped:true,stoppedAt:2},2,{...b,x:5});
+  assert.equal(at(track,1.999).x,2);
+  assert.equal(at(track,2).x,5);
+  assert.equal(at(place(track,2,{...b,x:6}),1.98).x,2);
+});
+test('chunked output supports container header rewrites, holes and appends',async()=>{
+ const a=blobWriter();
+ const put=(position,...bytes)=>a.write({position,data:Uint8Array.of(...bytes)});
+ put(2,3,4);put(0,1,2);put(4,5);put(3,4,5,6);
+ assert.deepEqual([...new Uint8Array(await a.finish('video/mp4').arrayBuffer())],[1,2,3,4,5,6]);
+ assert.throws(()=>put(3000000,1));
+});
+test('CLI binds review to source bytes and never replaces files',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'miu-'));
+ const [src,report,out]=['input.png','review.json','output.png'].map(s=>join(dir,s));
+ const cmd=(...args)=>spawnSync(process.execPath,['src/cli.mjs',...args],{encoding:'utf8',windowsHide:true});
+ try{
+  const canvas=createCanvas(640,360),g=canvas.getContext('2d');
+  g.fillStyle='#284667';g.fillRect(0,0,640,360);g.fillStyle='white';g.font='bold 19px Arial';g.fillText('UID 812300123',465,350);
+  const bytes=canvas.toBuffer('image/png');writeFileSync(src,bytes);
+  const result=cmd('scan',src,'--corner');assert.equal(result.status,0,result.stderr);
+  const data=JSON.parse(result.stdout);assert(data.needsReview&&data.boxes.length);assert(!result.stdout.includes('812300123'));
+  writeFileSync(report,result.stdout);
+  assert.notEqual(cmd('apply',src,report,out).status,0);
+  const run=()=>cmd('apply',src,report,out,'--reviewed');
+  writeFileSync(src,Buffer.concat([bytes,Buffer.from('change')]));
+  assert.match(run().stderr,/IMAGE_MISMATCH/);
+  writeFileSync(src,bytes);const done=run();assert.equal(done.status,0,done.stderr);
+  assert.match(run().stderr,/EEXIST/);
+  const file=await loadImage(readFileSync(out));g.drawImage(file,0,0);
+  assert.deepEqual([...g.getImageData(510,345,1,1).data],[0,0,0,255]);
+  assert(readFileSync(src).equals(bytes));
+ }finally{
+   for(const f of [src,report,out])try{unlinkSync(f)}catch(e){if(e.code!=='ENOENT')throw e}
+   rmdirSync(dir);
+ }
+});

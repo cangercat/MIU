@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-APP_HASH' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; worker-src blob:; child-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>雾喵 MIU</title>
+<style>APP_STYLE</style></head>
+<body>
+<header class="top">
+<div class="brand"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path d="M4 6Q4 3 7 5L15 10Q20 8 25 10L33 5Q36 3 36 7L35 17C42 32 29 37 20 37S-2 32 5 17Z" fill="#304be3"/><path fill="#a7cdff" d="M7 9l6 4-5 3zM33 9l-6 4 5 3z"/><rect x="6" y="18" width="28" height="7" rx="3" fill="#fff"/><path d="M16 29q2 3 4 0 2 3 4 0" stroke="white" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>雾喵 MIU</div>
+<div class="local"><i data-i="shield"></i><span data-t="local"></span></div>
+<div class="spacer"></div>
+<button class="plain" id="lang"><i data-i="globe"></i><span id="langLabel"></span></button>
+<button class="plain" id="help" data-hint="help"><i data-i="help"></i><span class="wide" data-t="help"></span></button>
+</header>
+<input type="file" id="files" accept="image/png,image/jpeg,image/webp,image/avif,image/jxl,image/bmp,.jxl,.avif,.bmp,.mp4,.mov,.webm,.m4v" multiple hidden>
+<main id="home">
+  <section id="drop">
+    <div id="prints" aria-hidden="true"><canvas id="back" width="420" height="252"></canvas><canvas id="front" width="420" height="252"></canvas><span id="maskSample"><b></b><b></b><b></b><b></b></span></div>
+    <h1 data-t="h1"></h1>
+    <p><span data-t="paste"></span> <kbd id="pasteKey"></kbd> <span data-t="pasteEnd"></span></p>
+    <div class="entry"><button class="primary" id="pick"><i data-i="folder"></i><span data-t="choose"></span></button><button id="demo"><i data-i="image"></i><span data-t="demo"></span></button></div>
+    <small data-t="formats"></small><br><small data-t="videoFormats"></small>
+    <label id="quick"><input id="fast" type="checkbox"><span data-t="fast"></span></label>
+  </section>
+  <p class="tip"><i data-i="lock"></i><span data-t="private"></span></p>
+</main>
+<main id="studio" hidden>
+ <section class="work">
+  <div class="namebar"><div id="filename"></div><small id="resolution"></small><span class="spacer"></span><button id="add" class="plain"><i data-i="plus"></i><span data-t="add"></span></button></div>
+  <div class="bar">
+   <div class="tools">
+    <button id="pointer" data-hint="move"><i data-i="pointer"></i></button>
+    <button id="draw" data-hint="draw"><i data-i="box"></i><span data-t="draw"></span></button>
+    <em></em>
+    <button id="undo" data-hint="undo"><i data-i="undo"></i></button>
+    <button id="redo" data-hint="redo"><i data-i="redo"></i></button>
+   </div>
+   <div class="tools">
+    <button id="peek" data-hint="peek"><i data-i="eye"></i><span data-t="peek"></span></button>
+    <em></em>
+    <button id="minus" data-hint="zoomOut"><i data-i="minus"></i></button>
+    <button id="fit" data-hint="fit">100%</button>
+    <button id="plus" data-hint="zoomIn"><i data-i="plus"></i></button>
+   </div>
+  </div>
+  <div id="stage" tabindex="0" data-hint="canvas">
+    <div id="space"><div id="board"><canvas id="picture"></canvas><video id="movie" hidden playsinline muted preload="auto" disablepictureinpicture></video><div id="overlays"></div></div></div>
+    <div id="loading" hidden><i class="spin"></i><span data-t="scanning"></span></div>
+    <span id="reveal" hidden data-t="original"></span>
+  </div>
+  <section id="timeline" hidden>
+   <div class="transport"><button id="play" class="plain" data-t="play"></button><span id="time"></span><input id="seek" type="range" step="0.001" min="0" value="0" data-hint="seek"><span id="endtime"></span></div>
+   <div class="transport"><button id="rescan" data-t="rescan"></button><button id="key" data-t="key"></button><button id="unkey" data-t="unkey"></button><button id="cut" data-t="cut" data-hint="cutHint" aria-pressed="false"></button><button id="follow" data-t="track"></button><div id="keynav"><button class="plain" id="prevKey" data-hint="prevKey">‹</button><small id="keycount"></small><button class="plain" id="nextKey" data-hint="nextKey">›</button></div></div>
+  </section>
+  <div class="film" id="film"><div id="progress"></div><div id="strip" role="list"></div><button class="plain" id="clear" data-hint="clear"><i data-i="trash"></i><span data-t="clear"></span></button></div>
+ </section>
+ <aside>
+  <div class="sidehead"><h2 data-t="check"></h2><small id="index"></small></div>
+  <div id="notice" role="status"></div>
+  <button class="plain" id="locateLost" hidden data-t="locateLost"></button>
+  <div class="boxhead"><strong id="count"></strong><button id="corner" class="plain"><i data-i="corner"></i><span data-t="corner"></span></button></div>
+  <div id="list"></div>
+  <div class="actions">
+    <label id="sound" hidden><input type="checkbox" id="mute"><span data-t="mute"></span></label>
+    <div id="job" hidden><progress max="1" value="0" id="taskProgress"></progress><button id="abort" class="plain" data-t="cancel"></button></div>
+    <label id="ack"><input type="checkbox" id="review"><span data-t="review"></span></label>
+    <button class="primary" id="render" hidden><i data-i="save"></i><span data-t="render"></span></button>
+    <button class="primary" id="copy"><i data-i="copy"></i><span data-t="copy"></span></button>
+    <div class="group"><button id="save"><i data-i="save"></i><span data-t="save"></span></button><button id="next"><span data-t="next"></span><i data-i="right"></i></button></div>
+    <button id="all" hidden><i data-i="zip"></i><span id="ziplabel"></span></button>
+    <button id="remove" class="plain"><i data-i="x"></i><span data-t="remove"></span></button>
+  </div>
+ </aside>
+</main>
+<dialog id="about"><div class="sidehead"><h2 data-t="help"></h2><button class="plain" id="close" data-hint="close"><i data-i="x"></i></button></div>
+<div id="manual"></div>
+<details><summary data-t="licenses"></summary><pre>NOTICES_TEXT</pre></details><small>雾喵 MIU　0.1.0 · My Invisible UID = Mask In-Game UID</small></dialog>
+<div id="drag" hidden><span data-t="release"></span></div>
+<div id="toast" role="status" hidden></div>
+<script>APP_SCRIPT</script></body></html>

@@ -1,0 +1,86 @@
+# Run manually from Actions. Only generated media is used.
+name: MIU macOS compatibility
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: macOS 15 · ${{ matrix.cpu }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            cpu: arm64
+          - runner: macos-15-intel
+            cpu: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check platform and install locked packages
+        run: |
+          sw_vers
+          uname -m
+          test "$(uname -m)" = "${{ matrix.cpu }}"
+          npm ci --include=optional --no-fund --no-audit
+      - name: Build offline page
+        id: build
+        run: npm run build
+      - name: Core and CLI
+        run: npm test
+      - name: Screenshot detection
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node tests/ocr.mjs
+      - name: Playwright WebKit image tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          node node_modules/playwright-core/cli.js install webkit
+          node tests/ui.mjs webkit
+      - name: Chrome and video tools
+        id: tools
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          if [[ ! -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
+            brew install --cask google-chrome
+          fi
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            brew install ffmpeg
+          fi
+          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
+          ffmpeg -version
+          ffprobe -version
+      - name: Chrome image tests
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: node tests/ui.mjs chromium
+      - name: Chrome H.264 cut and tracking · 150 frames
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: MIU_TEST_WIDTH=1920 MIU_TEST_SCENE=cut node tests/video.mjs
+      - name: Chrome H.264 at 60 fps · 300 frames
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: MIU_TEST_WIDTH=1920 MIU_TEST_RATE=60 node tests/video.mjs
+      - name: Chrome WebM VP9 · 150 frames
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: MIU_TEST_FORMAT=webm node tests/video.mjs
+      - name: Chrome MOV handoff and export · 900 frames
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: node tests/stream.mjs
+      - name: Print measurements
+        if: always()
+        run: |
+          echo '### MIU · ${{ matrix.cpu }}' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Only automated macOS checks. Safari, Finder and real clipboard permissions need a separate desktop check.' >> "$GITHUB_STEP_SUMMARY"
+          for report in .qa/video-*.json .qa/stream.json; do
+            if [[ -f "$report" ]]; then
+              printf '\n- %s  `%s`\n' "$report" "$(cat "$report")" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done

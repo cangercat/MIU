@@ -1,0 +1,38 @@
+{
+  "name": "miu-redact",
+  "version": "0.1.0",
+  "description": "MIU - My Invisible UID. Offline screenshot and video redaction.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/core.test.mjs",
+    "test:ui": "node tests/ui.mjs",
+    "test:ocr": "node tests/ocr.mjs",
+    "test:video": "node tests/video.mjs",
+    "test:interop": "node tests/interop.mjs",
+    "test:public": "node tests/public.mjs",
+    "package": "node scripts/build.mjs && node scripts/package.mjs"
+  },
+  "dependencies": {
+    "@jsquash/avif": "2.1.1",
+    "@jsquash/jxl": "1.3.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "fflate": "0.8.2",
+    "mediabunny": "1.66.8",
+    "tesseract.js-core": "6.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1"
+  },
+  "optionalDependencies": {
+    "@napi-rs/canvas": "0.1.80"
+  },
+  "bin": {
+    "miu-redact": "./src/cli.mjs"
+  }
+}

@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {chromium} from 'playwright-core';
+import {statSync,mkdirSync,writeFileSync} from 'node:fs';
+import {handoff} from '../src/open.mjs';
+mkdirSync('.qa',{recursive:true});
+const src='.qa/stream.mov',dst='.qa/stream-redacted.mp4';
+const ffmpeg=args=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error',...args],{windowsHide:true,maxBuffer:32*2**20});
+ffmpeg(['-y','-f','lavfi','-i','testsrc2=s=1920x1080:r=30:d=30','-vf','drawbox=x=1660:y=1020:w=180:h=40:color=white:t=fill','-an','-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf','27','-movflags','+faststart',src]);
+const local=process.env.CHROME_BIN||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'/usr/bin/chromium');
+const browser=await chromium.launch({headless:true,executablePath:local});
+const job=await handoff([src]);
+try{
+ const p=await browser.newPage();
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.name));
+ p.on('request',q=>{if(/^https?:/.test(q.url())&&!q.url().startsWith('http://127.0.0.1:'))errors.push('network')});
+ await p.goto(job.url);
+ await p.waitForFunction(()=>!document.querySelector('#timeline').hidden&&document.querySelector('#job').hidden);
+ await p.click('#corner');await p.check('#review');
+ const start=performance.now();
+ const download=p.waitForEvent('download',{timeout:120000});
+ await p.click('#render');const d=await download;
+ const ms=Math.round(performance.now()-start);
+ await d.saveAs(dst);
+ const bytes=statSync(dst).size;
+ assert(bytes>2**21);
+ const frames=ffmpeg(['-i',dst,'-vf','crop=160:30:1670:1024','-pix_fmt','gray','-f','rawvideo','pipe:1']);
+ assert.equal(frames.length,160*30*900);
+ assert(frames.every(v=>v<55));
+ assert.deepEqual(errors,[]);
+ const report={inputBytes:statSync(src).size,bytes,ms,frames:900};
+ console.log('MOV handoff, chunked export and 900-frame mask OK',report);
+ writeFileSync('.qa/stream.json',JSON.stringify(report));
+}finally{job.close();await browser.close()}
