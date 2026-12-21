@@ -3,6 +3,7 @@ import {existsSync,readFileSync as read,mkdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {unzipSync} from 'fflate';
+import {gunzipSync} from 'node:zlib';
 import {createCanvas,loadImage} from '@napi-rs/canvas';
 import {handoff} from '../src/open.mjs';
 
@@ -94,12 +95,23 @@ try{
  }
  await p.setViewportSize({width:1350,height:840});
  await p.click('#clear');
- const extras=['.qa/uid.avif','.qa/uid.jxl','.qa/uid.bmp'].filter(existsSync);
+ // Two synthetic UIDs, one in a menu and one in the bottom right.
+ // Use fixed fixtures so a clean runner checks all formats.
+ const extras=['avif','jxl','bmp'];
  await p.setInputFiles('#files',[{name:'w.webp',mimeType:'image/webp',buffer:fixture.toBuffer('image/webp')}]);
  await waitScan(p);assert(await p.isEnabled('#review'));
- for(const path of extras){
-   await p.click('#clear');await p.setInputFiles('#files',path);await waitScan(p);
-   assert.equal(await p.locator('.box').count(),2,'both UIDs '+path);
+ for(const ext of extras){
+   const name='uid.'+ext;
+   const buffer=ext==='bmp'?gunzipSync(read('tests/fixtures/'+name+'.gz')):read('tests/fixtures/'+name);
+   await p.click('#clear');await p.setInputFiles('#files',{name,mimeType:'image/'+ext,buffer});await waitScan(p);
+   assert.equal(await p.locator('.box').count(),2,'both UIDs '+name);
+   await p.check('#review');
+   const [,bytes]=await download(p,'save');
+   const img=await loadImage(bytes);assert.equal(img.width,1920);assert.equal(img.height,1080);
+   const g=createCanvas(1920,1080).getContext('2d');g.drawImage(img,0,0);
+   for(const [x,y] of [[220,190],[1750,1053]]){
+     assert.deepEqual([...g.getImageData(x,y,1,1).data],[0,0,0,255],name);
+   }
  }
  await p.click('#clear');await p.check('#fast');
  await p.setInputFiles('#files',test);await waitScan(p);

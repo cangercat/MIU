@@ -4,6 +4,8 @@
 
 分享游戏截图或录屏前，在本机遮住 UID。可以批量处理图片，也可以让遮挡框跟随视频里的文字。预览、识别和导出都在本机完成。
 
+**[下载 MIU.html](https://github.com/cangercat/MIU/releases/latest/download/MIU.html)**　·　[备用 ZIP](https://github.com/cangercat/MIU/releases/latest/download/MIU.zip)　·　[查看发布说明](https://github.com/cangercat/MIU/releases/latest)　·　[接入文档](docs/integration.md)
+
 ![在雾喵中复核视频里的固定和移动遮挡框](docs/video.png)
 
 ## 打开
@@ -17,7 +19,7 @@ npm ci
 npm run build
 ```
 
-构建产物在 `dist/`。视频依赖浏览器的 WebCodecs 和电脑可用的编解码器。当前已在 Windows 上验证 Chrome 视频流程，并用 Chromium 和 WebKit 验证图片流程。macOS 实机仍待验证。
+构建产物在 `dist/`。视频依赖浏览器的 WebCodecs 和电脑可用的编解码器。macOS 的 Apple 芯片和 Intel 测试可在 [GitHub Actions](https://github.com/cangercat/MIU/actions/workflows/macos-check.yml) 查看。正式版 Safari、访达和系统剪贴板需在 Mac 桌面单独验证。
 
 ## 截图
 
@@ -29,6 +31,8 @@ npm run build
 支持静态 PNG、JPEG、WebP、24/32 位未压缩 BMP、AVIF 和 JXL。每批最多 50 张，共 320 MiB。单张最多 32 MiB、2400 万像素、单边 10000 像素。输出为原尺寸 8 位 PNG，实色黑框会直接写入像素，不保留 HDR。动态 WebP 和 APNG 会被拒绝。
 
 ## 视频
+
+用 [5 秒合成原片](https://github.com/cangercat/MIU/releases/latest/download/MIU-demo.mp4) 试试自动跟随，在第 2.5 秒处修正切镜后的框，再对照[导出示例](https://github.com/cangercat/MIU/releases/latest/download/MIU-demo-redacted.mp4)。Mac 用户还可以下载 [Mac 离线测试包](https://github.com/cangercat/MIU/releases/latest/download/MIU-Mac-check.zip)，解压后打开 `Start.html` 检查自己导出的示例。
 
 一次打开一段 MP4、M4V、MOV 或 WebM，最长 5 分钟，最大 250 MiB，单边最多 4096 像素，总像素最多 900 万。容器能打开也可能因编码不支持而无法导出。
 
@@ -43,7 +47,7 @@ npm run build
 
 可以在现有工具中添加一个「用 MIU 打开」动作，把本地截图或录屏交给 MIU。已有 Web 或桌面编辑器也可以单独使用坐标识别、关键帧插值、像素遮挡，或通过命令行读写 JSON。无需嵌入整套界面。
 
-- [接入指南和调用示例](docs/integration.md)
+- [下载接入包](https://github.com/cangercat/MIU/releases/latest/download/MIU-integrations.zip)　·　[接入指南和调用示例](docs/integration.md)
 - [GitHub 项目清单、筛选条件和逐项测试记录](docs/compatibility.md)
 - [测试方法、性能数据和适用范围](docs/verification.md)
 
@@ -57,6 +61,6 @@ npm run test:video
 npm run package
 ```
 
-浏览器测试使用本地 Chrome，可通过 `CHROME_BIN` 指定位置。视频测试还需要 `ffmpeg` 和 `ffprobe`。详情见[测试说明](docs/verification.md)。
+浏览器测试使用本地 Chrome，可通过 `CHROME_BIN` 指定位置。视频测试还需要 `ffmpeg` 和 `ffprobe`。`npm run release:build` 在本机重新生成演示片、测试包和校验文件，不会推送代码或创建发布。详情见[测试说明](docs/verification.md)。
 
 MIU 自有代码使用 [MIT 许可](LICENSE)。第三方组件保留各自许可，构建后见 `dist/THIRD-PARTY.txt`，单文件内也可在「使用说明」查看。重分发时请保留相应声明。

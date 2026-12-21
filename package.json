@@ -15,7 +15,8 @@
     "test:video": "node tests/video.mjs",
     "test:interop": "node tests/interop.mjs",
     "test:public": "node tests/public.mjs",
-    "package": "node scripts/build.mjs && node scripts/package.mjs"
+    "package": "node scripts/build.mjs && node scripts/package.mjs",
+    "release:build": "npm run package && node scripts/release.mjs"
   },
   "dependencies": {
     "@jsquash/avif": "2.1.1",

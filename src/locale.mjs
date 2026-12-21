@@ -41,7 +41,7 @@ scanning:['正在本机识别…','Scanning locally…'],original:['正在查看
 clear:['清空','Clear'],check:['复核遮挡','Review masks'],corner:['补遮右下角','Mask corner'],
 review:['我已检查整张图片，确认可以分享','I checked the entire image for sharing'],
 copy:['复制已遮挡图片','Copy redacted image'],save:['保存 PNG','Save PNG'],next:['下一张','Next'],
-remove:['移除此图','Remove image'],licenses:['第三方许可','Third-party notices'],
+remove:['移除此图','Remove image'],licenses:['许可与第三方声明','License and third-party notices'],
 uid:['UID','UID'],manual:['手动遮挡','Manual mask'],partial:['疑似 UID','Possible UID'],
 number:['长数字','Long number'],cornerBox:['右下角','Bottom right'],del:['删除遮挡','Delete mask'],
 prev:['上一张','Previous'],

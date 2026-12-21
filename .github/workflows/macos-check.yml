@@ -35,7 +35,10 @@ jobs:
           npm ci --include=optional --no-fund --no-audit
       - name: Build offline page
         id: build
-        run: npm run build
+        run: |
+          npm run build
+          shasum -a 256 dist/MIU.html dist/miu.js
+          node scripts/package.mjs
       - name: Core and CLI
         run: npm test
       - name: Screenshot detection
@@ -49,11 +52,31 @@ jobs:
       - name: Chrome and video tools
         id: tools
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
           if [[ ! -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
             brew install --cask google-chrome
           fi
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+          if [[ "$(uname -m)" == x86_64 ]]; then
+            # Homebrew has no Intel macOS bottle. Only synthetic test media uses these binaries.
+            tools_dir="$RUNNER_TEMP/miu-media"
+            mkdir -p "$tools_dir"
+            gh release download b6.1.1 --repo eugeneware/ffmpeg-static --dir "$tools_dir" \
+              --pattern ffmpeg-darwin-x64.gz --pattern ffprobe-darwin-x64.gz
+            (
+              cd "$tools_dir"
+              echo '929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106  ffmpeg-darwin-x64.gz' | shasum -a 256 -c -
+              echo 'd4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186  ffprobe-darwin-x64.gz' | shasum -a 256 -c -
+              for tool in ffmpeg ffprobe; do
+                gzip -dc "$tool-darwin-x64.gz" > "$tool"
+                chmod +x "$tool"
+              done
+            )
+            echo "$tools_dir" >> "$GITHUB_PATH"
+            export PATH="$tools_dir:$PATH"
+          elif ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             brew install ffmpeg
           fi
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version

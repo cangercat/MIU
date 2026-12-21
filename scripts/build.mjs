@@ -43,7 +43,7 @@ write('dist/miu.js',sdk+'\n');
 const html=text('src/index.html')
   .replace('APP_HASH',createHash('sha256').update(app).digest('base64'))
   .replace('APP_STYLE',()=>text('src/style.css'))
-  .replace('NOTICES_TEXT',()=>credits.replaceAll('&','&amp;').replaceAll('<','&lt;'))
+  .replace('NOTICES_TEXT',()=>('MIU\n'+text('LICENSE')+'\n\n'+credits).replaceAll('&','&amp;').replaceAll('<','&lt;'))
   .replace('APP_SCRIPT',()=>app);
 write('dist/MIU.html',html);
 console.log('MIU.html '+(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB');
