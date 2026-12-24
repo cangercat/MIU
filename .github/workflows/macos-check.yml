@@ -14,20 +14,19 @@ permissions:
 
 jobs:
   mac:
-    name: macOS 15 · ${{ matrix.cpu }}
+    name: macOS 26 · ${{ matrix.cpu }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-26
             cpu: arm64
-          - runner: macos-15-intel
-            cpu: x86_64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: baffa7e0a2fbc1b34cdb596911009d9df0caeea6
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
