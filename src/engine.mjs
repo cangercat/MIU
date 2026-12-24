@@ -1,4 +1,5 @@
 import {candidates,mergeDetections,MAX_BOXES,validate,VERSION} from './core.mjs';
+import {findUids,lineFinder} from './locate.mjs';
 
 // A small, explicit memory boundary around the LSTM-only Tesseract build.
 export async function createScanner(factory,wasmBinary,language) {
@@ -7,7 +8,8 @@ export async function createScanner(factory,wasmBinary,language) {
   const api=new m.TessBaseAPI();
   if(api.Init('/','eng',1)!==0)throw new Error('OCR_INIT');
   api.SetVariable('classify_enable_learning','0');
-  function recognize(image,rect,scale,bright) {
+  const find=lineFinder();
+  function recognize(image,rect,scale,bright,mode=11) {
     const width=Math.max(1,Math.floor(rect.width*scale)),height=Math.max(1,Math.floor(rect.height*scale));
     const ptr=m._malloc(width*height);
     if(!ptr)throw new Error('OCR_MEMORY');
@@ -32,7 +34,7 @@ export async function createScanner(factory,wasmBinary,language) {
       }
       api.SetImage(ptr,width,height,1,width);
       api.SetSourceResolution(160);
-      api.SetPageSegMode(11);
+      api.SetPageSegMode(mode);
       const tsv=api.GetTSVText(0);
       return candidates(tsv,rect,scale,image.width,image.height);
     } finally {
@@ -44,6 +46,11 @@ export async function createScanner(factory,wasmBinary,language) {
       validate(image);
       const {width:w,height:h}=image;
       const scope=options.scope??'full';
+      if(scope==='auto'){
+        const detected=findUids(image,find,recognize);
+        return {version:VERSION,width:w,height:h,scope,boxes:detected.boxes.slice(0,MAX_BOXES),
+          truncated:detected.truncated||detected.boxes.length>MAX_BOXES,needsReview:true};
+      }
       if(!['full','corner'].includes(scope))throw new RangeError('INVALID_SCOPE');
       const x=Math.floor(w*.55), y=Math.floor(h*.85), roi={x,y,width:w-x,height:h-y};
       const zoom=Math.min(3.5,1800/roi.width,650/roi.height);

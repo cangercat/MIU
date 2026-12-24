@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雾喵 MIU</title><link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<header><img src="mark.png" alt="" width="42"><b>雾喵 MIU</b><span class="spacer"></span><button id="editor"></button><button id="language">EN</button></header>
+<main>
+<section id="status"><div><i></i><strong id="headline"></strong></div><p id="sub"></p><button id="enabled"></button><progress max="1" hidden></progress></section>
+<section>
+<div class="row"><h2 id="sources"></h2><button id="add" class="primary"></button></div>
+<ul id="folders"></ul><p id="hint"></p>
+</section>
+<section id="options">
+<label><span id="policy"></span><select id="mode"><option value="auto"></option><option value="review"></option></select></label>
+<label><span id="extra"></span><select id="profile"><option value="auto"></option><option value="right"></option><option value="left"></option><option value="both"></option></select></label>
+<p id="explain"></p>
+<label><span id="start"></span><input type="checkbox" id="login"></label>
+<label><span id="quiet"></span><input type="checkbox" id="mute"></label>
+<label><span id="clip"></span><input type="checkbox" id="clipboard"></label>
+<p id="clipnote" hidden></p>
+</section>
+<section id="recent" hidden><h2 id="log"></h2><ul id="events"></ul></section>
+<p id="footer"></p>
+<div role="alert" id="alert" hidden></div>
+</main>
+<script src="settings.js"></script></body></html>

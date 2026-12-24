@@ -1,6 +1,6 @@
 {
   "name": "miu-redact",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MIU - My Invisible UID. Offline screenshot and video redaction.",
   "type": "module",
   "private": true,
@@ -9,7 +9,10 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/core.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/watch.test.mjs",
+    "desktop": "npm run build && node scripts/desktop.mjs && electron dist/desktop",
+    "desktop:package": "npm run build && node scripts/desktop.mjs --package",
+    "test:desktop": "node scripts/desktop.mjs && node tests/desktop.mjs",
     "test:ui": "node tests/ui.mjs",
     "test:ocr": "node tests/ocr.mjs",
     "test:video": "node tests/video.mjs",
@@ -27,6 +30,7 @@
     "tesseract.js-core": "6.0.0"
   },
   "devDependencies": {
+    "electron": "45.8.2",
     "esbuild": "0.25.12",
     "playwright-core": "1.56.1"
   },

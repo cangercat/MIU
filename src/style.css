@@ -23,7 +23,12 @@ i,button svg,.brand svg{flex:none;display:inline-flex;font-style:normal}h1,h2,p{
 #maskSample b:nth-child(4),.se{bottom:-5px;right:-5px;cursor:nwse-resize}
 h1{font-size:clamp(23px,3.1vw,32px);font-weight:680;letter-spacing:-.025em;text-wrap:balance}
 #drop p{margin-top:9px;color:var(--sub);font-size:15px}kbd{padding:3px 6px;background:var(--bg);font:500 13px "Segoe UI",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px}
-#quick{margin:16px auto 0;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--sub);font-size:13px;cursor:pointer;width:fit-content}
+#quick,#automatic,#autoJob,#autoSettings label{margin:9px auto 0;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--sub);font-size:13px;cursor:pointer;width:fit-content}
+#automatic{margin-top:16px;font-weight:600;color:var(--ink);font-size:14px}
+#autoSettings select{margin-top:10px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:white;font:inherit;color:inherit}
+#autoSettings small{max-width:480px;margin:10px auto 0;display:block}
+#home:has(#auto:checked) #drop{padding-block:32px}
+#autoProgress{width:184px;accent-color:var(--blue)}
 #fast{width:15px;height:15px;margin:0}
 .entry{margin:28px 0 18px;justify-content:center;gap:12px}.entry button{height:46px;font-size:15px;min-width:132px;padding:0 20px}.tip{margin:24px 0 0;justify-content:center}
 #studio{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 320px}.work{min-width:0;display:flex;flex-direction:column;min-height:0}

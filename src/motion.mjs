@@ -25,7 +25,7 @@ export function at(track,time){
   return result;
 }
 export function frameBoxes(tracks,time,width,height,pad=3){
-  return tracks.map(track=>{
+  return tracks.filter(track=>track.startAt==null||time>=track.startAt).map(track=>{
     const b=at(track,time);
     return clip({x:b.x-pad,y:b.y-pad,width:b.width+2*pad,height:b.height+2*pad},width,height);
   });

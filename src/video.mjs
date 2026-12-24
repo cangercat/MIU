@@ -64,7 +64,8 @@ export async function exportVideo(item,mute,signal,progress){
             process(frame){
               if(signal.aborted)throw Error('CANCELLED');
               frame.draw(g,0,0,item.w,item.h);
-              paint(g,frameBoxes(item.boxes,Math.max(0,frame.timestamp),item.w,item.h));
+              const boxes=frameBoxes(item.boxes,Math.max(0,frame.timestamp),item.w,item.h);
+              if(boxes.length)paint(g,boxes);
               frames++;
               return c;
             }},

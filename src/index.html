@@ -21,7 +21,14 @@
     <p><span data-t="paste"></span> <kbd id="pasteKey"></kbd> <span data-t="pasteEnd"></span></p>
     <div class="entry"><button class="primary" id="pick"><i data-i="folder"></i><span data-t="choose"></span></button><button id="demo"><i data-i="image"></i><span data-t="demo"></span></button></div>
     <small data-t="formats"></small><br><small data-t="videoFormats"></small>
+    <label id="automatic"><input id="auto" type="checkbox"><span data-t="autoMode"></span></label>
     <label id="quick"><input id="fast" type="checkbox"><span data-t="fast"></span></label>
+    <div id="autoSettings" hidden>
+      <select id="guard" data-hint="guard"><option value="auto" data-t="detect"></option><option value="right" data-t="rightGuard"></option><option value="left" data-t="leftGuard"></option><option value="both" data-t="bothGuard"></option></select>
+      <label><input id="quietAuto" type="checkbox"><span data-t="mute"></span></label>
+      <small data-t="autoNote"></small>
+    </div>
+    <div id="autoJob" role="status" hidden><progress id="autoProgress" max="1"></progress><button id="cancelAuto" data-t="cancel"></button></div>
   </section>
   <p class="tip"><i data-i="lock"></i><span data-t="private"></span></p>
 </main>
@@ -75,7 +82,7 @@
 </main>
 <dialog id="about"><div class="sidehead"><h2 data-t="help"></h2><button class="plain" id="close" data-hint="close"><i data-i="x"></i></button></div>
 <div id="manual"></div>
-<details><summary data-t="licenses"></summary><pre>NOTICES_TEXT</pre></details><small>雾喵 MIU　0.1.0 · My Invisible UID = Mask In-Game UID</small></dialog>
+<details><summary data-t="licenses"></summary><pre>NOTICES_TEXT</pre></details><small>雾喵 MIU　0.2.0 · My Invisible UID = Mask In-Game UID</small></dialog>
 <div id="drag" hidden><span data-t="release"></span></div>
 <div id="toast" role="status" hidden></div>
 <script>APP_SCRIPT</script></body></html>

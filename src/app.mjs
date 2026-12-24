@@ -3,7 +3,8 @@ import {MAX_BOXES,normalizeFilename,corner} from './core.mjs';
 import {FILE_LIMIT,inspect} from './formats.mjs';
 import {canvas,decode,png,flatten,download} from './images.mjs';
 import {landscape} from './demo.mjs';
-import {Zip,ZipPassThrough} from 'fflate';
+import {Zip,ZipPassThrough,zipSync,strToU8} from 'fflate';
+import {automatic} from './automatic.mjs';
 import {t,en,language,icon} from './locale.mjs';
 import {at,place,rect} from './motion.mjs';
 import {isVideo,clock,exportVideo,follow} from './video.mjs';
@@ -179,8 +180,67 @@ async function processQueue(){
     }
   }finally{scanning=false}
 }
-async function addFiles(files,demo=false){
+let autoJob;
+function syncAuto(){
+  const on=$('auto').checked;
+  show('quick',!on);show('autoSettings',on);
+  if(on)$('fast').checked=false;
+  try{localStorage.setItem('miu-automatic',JSON.stringify([on,$('guard').value,$('quietAuto').checked]))}catch{}
+}
+try{
+  const [on,guard,quiet]=JSON.parse(localStorage.getItem('miu-automatic')||'[]');
+  $('auto').checked=on===true;$('guard').value=guard||'auto';$('quietAuto').checked=quiet===true;
+}catch{}
+for(const id of ['auto','guard','quietAuto'])$(id).onchange=syncAuto;
+syncAuto();
+on('cancelAuto',()=>{autoJob?.abort();scan.close()});
+async function runAutomatic(files){
+  if(files.length>50||files.some(isVideo)&&files.length!==1||files.reduce((n,f)=>n+f.size,0)>320*1024*1024)
+    return message('limit');
+  autoJob=new AbortController();
+  const {signal}=autoJob;
+  const controls=['pick','demo','auto','guard','quietAuto'];
+  for(const id of controls)$(id).disabled=true;
+  show('autoJob',true);$('autoProgress').removeAttribute('value');
+  let manual=false,warnings=false,skips=0;
+  const results={},report=[];
+  try{
+    for(const [i,file] of files.entries()){
+      try{
+        const result=await automatic(file,scan,{signal,profile:$('guard').value,mute:$('quietAuto').checked,
+          progress:p=>{$('autoProgress').value=(i+p)/files.length}});
+        if(signal.aborted)return;
+        const dir=result.review?'Review':'Auto';
+        warnings||=result.review;
+        if(files.length===1)download(result.blob,'MIU-'+dir+'.'+result.ext);
+        else{
+          const name=dir+'/'+normalizeFilename(i+1);
+          results[name]=new Uint8Array(await result.blob.arrayBuffer());report.push((i+1)+'  '+name);
+        }
+      }catch{
+        if(signal.aborted)return;
+        skips++;report.push((i+1)+'  SKIPPED');
+        if(files.length===1)manual=true;
+      }
+      $('autoProgress').value=(i+1)/files.length;
+    }
+    if(files.length>1&&!signal.aborted){
+      if(!Object.keys(results).length)return message('autoEmpty');
+      results['MIU.txt']=strToU8(report.join('\n'));
+      download(new Blob([zipSync(results,{level:0})],{type:'application/zip'}),'MIU.zip');
+    }
+    if(!signal.aborted&&!manual)message(skips?'autoBatch':warnings?'autoCheck':'autoDone');
+  }catch{message('saveFail')}
+  finally{
+    autoJob=null;show('autoJob',false);
+    for(const id of controls)$(id).disabled=false;
+  }
+  if(manual&&!signal.aborted){message('autoFail');await addFiles(files,false,true)}
+}
+async function addFiles(files,demo=false,manual=false){
+  if(autoJob)return;
   if(busy||adding||!files.length)return;
+  if(!demo&&!items.length&&!manual&&$('auto').checked)return runAutomatic(files);
   adding=true;
   let first=null,err='';
   try{

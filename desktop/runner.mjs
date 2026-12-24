@@ -1,0 +1,75 @@
+import {BrowserWindow,ipcMain,session} from 'electron';
+import {open} from 'node:fs/promises';
+import {join} from 'node:path';
+
+export function localWindow(root,preload,options={}){
+  const local=session.fromPartition('miu');
+  local.setPermissionRequestHandler((_c,_p,cb)=>cb(false));
+  local.setPermissionCheckHandler(()=>false);
+  local.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*']},(_d,cb)=>cb({cancel:true}));
+  const win=new BrowserWindow({show:false,...options,webPreferences:{
+    sandbox:true,contextIsolation:true,nodeIntegration:false,webviewTag:false,session:local,
+    ...(preload?{preload:join(root,preload)}:{})
+  }});
+  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  win.webContents.on('will-navigate',e=>e.preventDefault());
+  return win;
+}
+export function processor(root,progress){
+  let worker,task,idle,heartbeat;
+  const close=()=>{if(worker&&!worker.isDestroyed())worker.destroy();worker=null};
+  const touch=()=>{clearTimeout(heartbeat);heartbeat=setTimeout(close,180000)};
+  const allowed=e=>worker&&!worker.isDestroyed()&&e.sender===worker.webContents&&e.senderFrame===worker.webContents.mainFrame&&task;
+  ipcMain.handle('input-info',e=>{
+    if(!allowed(e))throw Error('DENIED');
+    const {name,size,profile,mute}=task;
+    return {name,size,profile,mute};
+  });
+  ipcMain.handle('input-chunk',async(e,offset)=>{
+    if(!allowed(e)||!Number.isSafeInteger(offset)||offset<0||offset>=task.size)throw Error('DENIED');
+    const length=Math.min(2097152,task.size-offset);
+    if(task.bytes)return task.bytes.subarray(offset,offset+length);
+    const part=Buffer.alloc(length);
+    if((await task.handle.read(part,0,length,offset)).bytesRead!==length)throw Error('SHORT_READ');
+    return part;
+  });
+  ipcMain.on('input-progress',(e,p)=>{
+    if(allowed(e)&&p>=0&&p<=1){touch();progress(p)}
+  });
+  return async(entry,{profile,mute},signal)=>{
+    clearTimeout(idle);
+    if(!worker||worker.isDestroyed()){
+      worker=localWindow(root,'processor.cjs');
+      await worker.loadFile(join(root,'processor.html'));
+    }
+    const page=worker.webContents;
+    if(signal.aborted)throw Error('CANCELLED');
+    const handle=entry.path?await open(entry.path,'r'):null;
+    task={...entry,profile,mute,handle};
+    try{
+      if(handle){
+        const st=await handle.stat();
+        if(!st.isFile()||[st.dev,st.ino,st.size,st.mtimeMs,st.ctimeMs].join('.')!==entry.rev)throw Error('CHANGED');
+      }
+      signal.addEventListener('abort',close,{once:true});touch();
+      const r=await page.executeJavaScript('window.begin()');
+      if(r.error)throw Error(r.error);
+      if(!Number.isSafeInteger(r.size)||r.size<1)throw Error('OUTPUT');
+      async function* parts(){
+        try{
+          for(let i=0;i<r.size;i+=2097152){
+            if(signal.aborted)throw Error('CANCELLED');
+            yield Buffer.from(await page.executeJavaScript('window.part('+i+')'));
+          }
+        }finally{
+          if(!page.isDestroyed())await page.executeJavaScript('window.release()').catch(()=>{});
+        }
+      }
+      return {...r,chunks:parts()};
+    }finally{
+      signal.removeEventListener('abort',close);
+      clearTimeout(heartbeat);task=null;await handle?.close();
+      idle=setTimeout(close,90000);
+    }
+  };
+}
