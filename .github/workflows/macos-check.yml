@@ -40,27 +40,38 @@ jobs:
           npm ci --include=optional --no-fund --no-audit
       - name: Build offline page
         id: build
+        run: npm run build
+      - name: Time browser downloads and PNG reads separately
+        timeout-minutes: 5
         run: |
-          npm run build
-          shasum -a 256 dist/MIU.html dist/miu.js
-          node scripts/package.mjs
-      - name: Trace Intel Chrome test progress
-        timeout-minutes: 6
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: '1'
-        run: |
-          if [[ ! -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
-            brew install --cask google-chrome
-          fi
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
-          git rev-parse HEAD
-          set -o pipefail
-          DEBUG=pw:api node tests/ui.mjs chromium 2>&1 | awk '/pw:api (=>|<=)|TimeoutError|AssertionError|at file:|^chromium /{ print; fflush() }'
-      - name: Check the same Chrome tests with software rendering
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const original=readFileSync('tests/ui.mjs','utf8');
+          const trace=original.replace('headless:true,','headless:true,downloadsPath:resolve(".qa/staged"),')
+            .replace("return [d.suggestedFilename(),read(await d.path())];",`
+               console.log('download started',id);
+               const fs=await import('node:fs');
+               const timeout=setTimeout(()=>{
+                 console.log('download did not finish',fs.readdirSync('.qa/staged').map(f=>[f.endsWith('.crdownload'),fs.statSync('.qa/staged/'+f).size]));
+                 process.exit(2);
+               },40000);
+               const file=await d.path();
+               clearTimeout(timeout);
+               console.log('finished receiving',id);
+               const bytes=read(file);console.log('read',bytes.length);
+               return [d.suggestedFilename(),bytes];`)
+            .replace("const img=await loadImage(bytes);assert.equal(img.width,w);","console.log('decoding');const img=await loadImage(bytes);console.log('decoded');assert.equal(img.width,w);");
+          writeFileSync('tests/progress.mjs',trace);
+          JS
+          node tests/progress.mjs chromium
+      - name: Verify with a pinned Chromium headless shell
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 6
         run: |
-          printf '%s\n' '#!/bin/bash' 'exec "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --disable-gpu "$@"' > "$RUNNER_TEMP/miu-chrome"
-          chmod 700 "$RUNNER_TEMP/miu-chrome"
-          set -o pipefail
-          CHROME_BIN="$RUNNER_TEMP/miu-chrome" DEBUG=pw:api node tests/ui.mjs chromium 2>&1 | awk '/pw:api (=>|<=)|TimeoutError|AssertionError|at file:|^chromium /{ print; fflush() }'
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/miu-playwright"
+          node node_modules/playwright-core/cli.js install chromium --only-shell
+          export CHROME_BIN="$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name headless_shell -o -name chrome-headless-shell \) | head -1)"
+          test -x "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          node tests/progress.mjs chromium
