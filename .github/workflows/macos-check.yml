@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: Full suite, desktop tests or isolated WebKit regression
+        description: Isolated Intel Chrome retest
         type: choice
-        options: [full, desktop, webkit]
-        default: full
+        options: [chrome]
+        default: chrome
 
 permissions:
   contents: read
@@ -44,90 +44,14 @@ jobs:
           npm run build
           shasum -a 256 dist/MIU.html dist/miu.js
           node scripts/package.mjs
-      - name: Core and CLI
-        run: npm test
-      - name: Screenshot detection
-        if: ${{ !cancelled() && inputs.suite == 'full' && steps.build.outcome == 'success' }}
-        run: node tests/ocr.mjs
-      - name: Playwright WebKit image tests
-        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.build.outcome == 'success' }}
-        run: |
-          node node_modules/playwright-core/cli.js install webkit
-          node tests/ui.mjs webkit
-      - name: Chrome and video tools
-        id: tools
-        if: ${{ !cancelled() && inputs.suite != 'webkit' && steps.build.outcome == 'success' }}
+      - name: Repeat Chrome image tests on Intel
+        timeout-minutes: 7
         env:
-          GH_TOKEN: ${{ github.token }}
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
           if [[ ! -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
             brew install --cask google-chrome
           fi
-          if [[ "$(uname -m)" == x86_64 ]]; then
-            # Homebrew has no Intel macOS bottle. Only synthetic test media uses these binaries.
-            tools_dir="$RUNNER_TEMP/miu-media"
-            mkdir -p "$tools_dir"
-            gh release download b6.1.1 --repo eugeneware/ffmpeg-static --dir "$tools_dir" \
-              --pattern ffmpeg-darwin-x64.gz --pattern ffprobe-darwin-x64.gz
-            (
-              cd "$tools_dir"
-              echo '929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106  ffmpeg-darwin-x64.gz' | shasum -a 256 -c -
-              echo 'd4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186  ffprobe-darwin-x64.gz' | shasum -a 256 -c -
-              for tool in ffmpeg ffprobe; do
-                gzip -dc "$tool-darwin-x64.gz" > "$tool"
-                chmod +x "$tool"
-              done
-            )
-            echo "$tools_dir" >> "$GITHUB_PATH"
-            export PATH="$tools_dir:$PATH"
-          elif ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            brew install ffmpeg
-          fi
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
-          ffmpeg -version
-          ffprobe -version
-      - name: Chrome image tests
-        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
-        run: node tests/ui.mjs chromium
-      - name: Background folder, screenshot, scene cut and automatic export
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
-        run: |
-          node node_modules/electron/install.js
-          npm run test:desktop
-      - name: Build and verify macOS desktop bundle
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
-        run: |
-          node scripts/desktop.mjs --package
-          shasum -a 256 dist/MIU-macOS-*.zip
-      - name: Save macOS bundle
-        if: ${{ success() && inputs.suite != 'webkit' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: MIU-macOS-${{ matrix.cpu }}
-          path: dist/MIU-macOS-*.zip
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 7
-      - name: Chrome H.264 cut and tracking · 150 frames
-        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
-        run: MIU_TEST_WIDTH=1920 MIU_TEST_SCENE=cut node tests/video.mjs
-      - name: Chrome H.264 at 60 fps · 300 frames
-        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
-        run: MIU_TEST_WIDTH=1920 MIU_TEST_RATE=60 node tests/video.mjs
-      - name: Chrome WebM VP9 · 150 frames
-        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
-        run: MIU_TEST_FORMAT=webm node tests/video.mjs
-      - name: Chrome MOV handoff and export · 900 frames
-        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
-        run: node tests/stream.mjs
-      - name: Print measurements
-        if: always()
-        run: |
-          echo '### MIU · ${{ matrix.cpu }}' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Only automated macOS checks. Safari, Finder and real clipboard permissions need a separate desktop check.' >> "$GITHUB_STEP_SUMMARY"
-          for report in .qa/video-*.json .qa/stream.json .qa/desktop-report.json; do
-            if [[ -f "$report" ]]; then
-              printf '\n- %s  `%s`\n' "$report" "$(cat "$report")" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done
+          git rev-parse HEAD
+          node tests/ui.mjs chromium
