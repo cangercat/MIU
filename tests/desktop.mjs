@@ -42,7 +42,13 @@ for(let i=0;i<150;i++){
 }
 late.stdin.end();assert.equal((await lateExit)[0],0);
 write('inputs.json',JSON.stringify(['picture.png','negative.png','move.mp4','late.mp4'].map(name=>({name,path:join(root,name)}))));
-execFileSync(require('electron'),[resolve('dist/desktop')],{env:{...process.env,MIU_CHECK_DIR:root},stdio:'inherit',timeout:180000,windowsHide:true});
+const packed=process.argv.includes('--packaged');
+if(packed){
+ const {checkBundle}=await import('./bundle.mjs');
+ await checkBundle(root);
+}else{
+ execFileSync(require('electron'),[resolve('dist/desktop')],{env:{...process.env,MIU_CHECK_DIR:root},stdio:'inherit',timeout:180000,windowsHide:true});
+}
 const out=join(root,'input','MIU');
 const files=readdirSync(out,{recursive:true}).map(s=>join(out,s));
 const picture=files.find(p=>p.endsWith('.png')),movie=files.find(p=>/move-MIU-.*\.(mp4|webm)$/.test(p));
@@ -73,6 +79,6 @@ for(let i=0;i<150;i++){
     assert(peak<55,'late UID exposed at '+i);
   }
 }
-const report=JSON.parse(readFileSync(join(root,'report.json')));
+const report=packed?{packaged:true,version:require('../package.json').version}:JSON.parse(readFileSync(join(root,'report.json')));
 console.log('Desktop verified',n+150,'frames, peak gray',peak);
-writeFileSync('.qa/desktop-report.json',JSON.stringify({report,peak,frames:n+150}));
+writeFileSync(packed?'.qa/bundle-report.json':'.qa/desktop-report.json',JSON.stringify({report,peak,frames:n+150}));

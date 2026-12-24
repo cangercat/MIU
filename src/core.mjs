@@ -1,4 +1,4 @@
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 export const MAX_PIXELS = 24000000;
 export const MAX_SIDE = 10000;
 export const MAX_BOXES = 256;

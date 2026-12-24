@@ -14,7 +14,7 @@ const source=[...docs,'.gitignore','.gitattributes','.github/workflows/macos-che
   ...modulePaths('scripts','build desktop overlays package release'),
   ...modulePaths('desktop','main runner watch'),
   ...'preload.cjs processor.cjs processor.html process.js settings.html settings.js settings.css'.split(' ').map(f=>'desktop/'+f),
-  ...modulePaths('tests','benchmark core.test desktop exercise interop ocr public stream ui video watch.test')];
+  ...modulePaths('tests','benchmark bundle core.test desktop exercise interop ocr public stream ui video watch.test')];
 const bridge=[...docs,...app,...modulePaths('src','core formats open')];
 function pack(name,files){
   const tree={};

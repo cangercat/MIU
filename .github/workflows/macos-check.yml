@@ -8,22 +8,29 @@ on:
         type: choice
         options: [full, desktop, webkit]
         default: full
+      macos:
+        description: macOS version for both processor architectures
+        type: choice
+        options: ['15', '26']
+        default: '15'
 
 permissions:
   contents: read
 
 jobs:
   mac:
-    name: macOS 15 · ${{ matrix.cpu }}
+    name: macOS ${{ inputs.macos || '15' }} · ${{ matrix.cpu }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - runner: macos-15
+            newer: macos-26
             cpu: arm64
           - runner: macos-15-intel
+            newer: macos-26-intel
             cpu: x86_64
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ inputs.macos == '26' && matrix.newer || matrix.runner }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -101,6 +108,9 @@ jobs:
         run: |
           node scripts/desktop.mjs --package
           shasum -a 256 dist/MIU-macOS-*.zip
+      - name: Unpack the ZIP and verify login adapter, background processing and restart
+        if: ${{ success() && inputs.suite != 'webkit' }}
+        run: node tests/desktop.mjs --packaged
       - name: Save macOS bundle
         if: ${{ success() && inputs.suite != 'webkit' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -127,7 +137,7 @@ jobs:
         run: |
           echo '### MIU · ${{ matrix.cpu }}' >> "$GITHUB_STEP_SUMMARY"
           echo 'Only automated macOS checks. Safari, Finder and real clipboard permissions need a separate desktop check.' >> "$GITHUB_STEP_SUMMARY"
-          for report in .qa/video-*.json .qa/stream.json .qa/desktop-report.json; do
+          for report in .qa/video-*.json .qa/stream.json .qa/desktop-report.json .qa/bundle-report.json; do
             if [[ -f "$report" ]]; then
               printf '\n- %s  `%s`\n' "$report" "$(cat "$report")" >> "$GITHUB_STEP_SUMMARY"
             fi

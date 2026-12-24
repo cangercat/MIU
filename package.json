@@ -1,6 +1,6 @@
 {
   "name": "miu-redact",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "MIU - My Invisible UID. Offline screenshot and video redaction.",
   "type": "module",
   "private": true,

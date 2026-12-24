@@ -1,10 +1,11 @@
 import {createRequire} from 'node:module';
 import {dirname,join,resolve} from 'node:path';
-import {readFileSync,writeFileSync,mkdirSync,cpSync,copyFileSync,renameSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,cpSync,copyFileSync,renameSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {loadImage,createCanvas} from '@napi-rs/canvas';
 const require=createRequire(import.meta.url);
 const electron=require('electron');
+const version=JSON.parse(readFileSync('package.json')).version;
 const mac=process.platform==='darwin',pack=process.argv.includes('--package');
 const stage=resolve('dist/desktop');
 mkdirSync(stage,{recursive:true});
@@ -18,19 +19,34 @@ for(const file of ['main.mjs','runner.mjs','watch.mjs','preload.cjs','processor.
 for(const file of ['MIU.html','miu.js','THIRD-PARTY.txt'])copyFileSync('dist/'+file,join(stage,file));
 copyFileSync('LICENSE',join(stage,'LICENSE'));
 writeFileSync(join(stage,'package.json'),JSON.stringify({name:'miu-desktop',productName:'MIU',main:'main.mjs',
- version:JSON.parse(readFileSync('package.json')).version}));
+ version}));
 if(!pack)copyFileSync('tests/exercise.mjs',join(stage,'exercise.mjs'));
 if(pack){
  const name='MIU-'+(mac?'macOS':'Windows')+'-'+process.arch;
  const path=resolve('dist/'+name);
- const out=mac?join(path,'MIU.app'):path;
+ mkdirSync(path,{recursive:true});
+ const out=mac?join(mkdtempSync(join(path,'stage-')),'MIU.app'):path;
  if(!mac&&process.platform!=='win32')throw Error('Unsupported desktop OS');
  if(mac){
-  mkdirSync(path,{recursive:true});
   execFileSync('ditto',[resolve(dirname(electron),'../..'),out]);
-  const plist=join(out,'Contents/Info.plist');
-  for(const [k,v] of Object.entries({CFBundleName:'MIU',CFBundleDisplayName:'MIU',CFBundleIdentifier:'com.cangercat.miu'}))
-    execFileSync('plutil',['-replace',k,'-string',v,plist]);
+  // Electron checks the executable name to decide whether this app is packaged.
+  // Keep the executable, plist and helper bundle names consistent before signing.
+  function brand(bundle,from,to,identifier){
+    const contents=join(bundle,'Contents');
+    renameSync(join(contents,'MacOS',from),join(contents,'MacOS',to));
+    for(const [k,v] of Object.entries({CFBundleName:to,CFBundleDisplayName:to,
+      CFBundleExecutable:to,CFBundleIdentifier:identifier,CFBundleShortVersionString:version,CFBundleVersion:version}))
+      execFileSync('plutil',['-replace',k,'-string',v,join(contents,'Info.plist')]);
+  }
+  const id='com.cangercat.miu';
+  brand(out,'Electron','MIU',id);
+  for(const type of ['','GPU','Plugin','Renderer']){
+    const suffix=' Helper'+(type?' ('+type+')':'');
+    const from='Electron'+suffix,to='MIU'+suffix;
+    const helpers=join(out,'Contents/Frameworks'),bundle=join(helpers,to+'.app');
+    renameSync(join(helpers,from+'.app'),bundle);
+    brand(bundle,from,to,id+'.helper'+(type?'.'+type.toLowerCase():''));
+  }
  }else{
   cpSync(dirname(electron),out,{recursive:true});
   renameSync(join(out,'electron.exe'),join(out,'MIU.exe'));
