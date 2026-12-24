@@ -19,14 +19,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-26
-            cpu: arm64
+          - runner: macos-26-intel
+            cpu: x86_64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: 41cb568bfd0d0ce7f9979d426e9650fe3fe43cf3
+          ref: 9ffbc537f772bfba9bcbe658b50d9f699f399e20
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
