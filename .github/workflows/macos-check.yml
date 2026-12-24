@@ -41,37 +41,104 @@ jobs:
       - name: Build offline page
         id: build
         run: npm run build
-      - name: Time browser downloads and PNG reads separately
+      - name: Download and verify the published application and demo clip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .qa
+          gh release download v0.2.0 --repo cangercat/MIU -D .qa -p MIU-macOS-x64.zip -p MIU-demo.mp4
+          gh release download b6.1.1 --repo eugeneware/ffmpeg-static --dir .qa --pattern ffmpeg-darwin-x64.gz
+          cd .qa
+          echo '3571f4e44b1d2cc80a9d5cac641d1642c3047586a999cdb88a8a0556397bba88  MIU-macOS-x64.zip' | shasum -a 256 -c -
+          echo 'c6b0c87bd4a7d890213a2cc01ebdbd93c19f384e6f1f9b57f52de6c9619950d0  MIU-demo.mp4' | shasum -a 256 -c -
+          echo '929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106  ffmpeg-darwin-x64.gz' | shasum -a 256 -c -
+          gzip -dc ffmpeg-darwin-x64.gz > ffmpeg
+          chmod 700 ffmpeg
+          ditto -xk MIU-macOS-x64.zip .
+          codesign --verify --deep MIU.app
+          cmp MIU.app/Contents/Resources/app/miu.js ../dist/miu.js
+      - name: Open the published app and read back a screenshot and all 150 frames
         timeout-minutes: 5
         run: |
+          node --input-type=module <<'JS'
+          import {_electron} from 'playwright-core';
+          import {resolve,join} from 'node:path';
+          import {readFileSync,copyFileSync,mkdirSync,readdirSync,realpathSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+          import {createCanvas,loadImage} from '@napi-rs/canvas';
+          import {setTimeout as pause} from 'node:timers/promises';
+          const root=resolve('.qa'),exe=join(root,'MIU.app/Contents/MacOS/Electron');
+          mkdirSync('.qa/shots');
+          const folder=realpathSync('.qa/shots');
+          const app=await _electron.launch({executablePath:exe,args:['--user-data-dir='+join(root,'profile')],timeout:40000});
+          try{
+            const p=await app.firstWindow();
+            await p.waitForSelector('#headline:not(:empty)');
+            assert.deepEqual(await app.evaluate(({app})=>[app.isPackaged,app.getVersion()]),[true,'0.2.0']);
+            await app.evaluate(({dialog},dir)=>{dialog.showOpenDialog=async()=>({filePaths:[dir],canceled:false})},folder);
+            await p.click('#add');await p.waitForSelector('#status.live');
+            await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.isVisible()).close());
+            await pause(500);
+            assert(!await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().some(w=>w.isVisible())));
+            copyFileSync('tests/fixtures/batch.png',join(folder,'capture.png'));
+            copyFileSync('.qa/MIU-demo.mp4',join(folder,'clip.mp4'));
+            let files=[];
+            for(let i=0;i<180;i++){
+              await pause(500);
+              try{files=readdirSync(join(folder,'MIU'),{recursive:true}).filter(n=>/\.(png|mp4|webm)$/.test(n))}catch{}
+              if(files.length===2)break;
+            }
+            console.log('saved',files,await p.locator('#events').textContent());
+            assert.equal(files.length,2);
+            const path=re=>join(folder,'MIU',files.find(n=>re.test(n)));
+            const img=await loadImage(readFileSync(path(/\.png$/)));
+            const c=createCanvas(img.width,img.height),g=c.getContext('2d');
+            g.drawImage(img,0,0);
+            const data=g.getImageData(1081,685,145,15).data;
+            assert(data.every((x,i)=>x===(i%4===3?255:0)));
+            console.log('Packaged screenshot pixels verified');
+            const raw=execFileSync('.qa/ffmpeg',['-v','error','-i',path(/\.(mp4|webm)$/),'-vf','scale=960:540','-pix_fmt','gray','-f','rawvideo','pipe:1'],{maxBuffer:90000000});
+            assert.equal(raw.length,150*960*540);
+            let peak=0;
+            for(let i=0;i<150;i++){
+              const x=80+3*i+(i>=75?172:0),y=158+Math.round(46*Math.sin(i/32))+(i>=75?176:0);
+              const off=i*960*540;
+              assert(raw[off+120*960+120]>18);
+              for(const [l,t,w,h] of [[x+8,y+10,177,23],[774,504,140,14]]){
+                for(let row=t;row<t+h;row++)for(let u=l;u<l+w;u++)peak=Math.max(peak,raw[off+row*960+u]);
+              }
+            }
+            console.log('Packaged clip checked 150 frames; peak gray',peak);assert(peak<55);
+          }finally{await app.close()}
+          JS
+      - name: Observe an unrelated browser download on a blank page
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        run: |
+          mkdir -p .qa
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
           node --input-type=module <<'JS'
-          import {readFileSync,writeFileSync} from 'node:fs';
-          const original=readFileSync('tests/ui.mjs','utf8');
-          const trace=original.replace('headless:true,','headless:true,downloadsPath:resolve(".qa/staged"),')
-            .replace("return [d.suggestedFilename(),read(await d.path())];",`
-               console.log('download started',id);
-               const fs=await import('node:fs');
-               const timeout=setTimeout(()=>{
-                 console.log('download did not finish',fs.readdirSync('.qa/staged').map(f=>[f.endsWith('.crdownload'),fs.statSync('.qa/staged/'+f).size]));
-                 process.exit(2);
-               },40000);
-               const file=await d.path();
-               clearTimeout(timeout);
-               console.log('finished receiving',id);
-               const bytes=read(file);console.log('read',bytes.length);
-               return [d.suggestedFilename(),bytes];`)
-            .replace("const img=await loadImage(bytes);assert.equal(img.width,w);","console.log('decoding');const img=await loadImage(bytes);console.log('decoded');assert.equal(img.width,w);");
-          writeFileSync('tests/progress.mjs',trace);
+          import {chromium} from 'playwright-core';
+          import {writeFileSync,readFileSync} from 'node:fs';
+          import {resolve} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          const input=readFileSync('tests/fixtures/batch.png');
+          writeFileSync('.qa/plain.html','<!doctype html><a download="control.png">Save test image</a>');
+          const b=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+          try{
+            for(const offline of [true,false]){
+              const page=await b.newPage({offline,acceptDownloads:true});
+              await page.route(/^https?:/,r=>r.abort());
+              await page.goto(pathToFileURL(resolve('.qa/plain.html')).href);
+              await page.evaluate(data=>{
+                const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+                document.querySelector('a').href=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+              },input.toString('base64'));
+              const [d]=await Promise.all([page.waitForEvent('download'),page.click('a')]);
+              const file=await Promise.race([d.path().catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),24000).unref())]);
+              console.log('Plain page without MIU, offline mode',offline,'Chrome download saved',!!file&&readFileSync(file).equals(input));
+              await page.close();
+            }
+          }finally{await b.close()}
           JS
-          node tests/progress.mjs chromium
-      - name: Verify with a pinned Chromium headless shell
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 6
-        run: |
-          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/miu-playwright"
-          node node_modules/playwright-core/cli.js install chromium --only-shell
-          export CHROME_BIN="$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name headless_shell -o -name chrome-headless-shell \) | head -1)"
-          test -x "$CHROME_BIN"
-          "$CHROME_BIN" --version
-          node tests/progress.mjs chromium
