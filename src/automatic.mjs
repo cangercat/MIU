@@ -33,10 +33,18 @@ function intersect(a,b){
   const y=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);
   return x>0&&y>0&&x*y>.3*Math.min(a.width*a.height,b.width*b.height);
 }
-function different(a,b){
-  let diff=0;
-  for(let i=0;i<a.length;i+=4)diff+=Math.abs(a[i+1]-b[i+1]);
-  return diff>30*a.length/4;
+function change(a,b){
+  let diff=0,peak=0,count=0;
+  for(let y=0;y<90;y++){
+    let row=0;
+    for(let x=0,i=640*y+1;x<160;x++,i+=4){
+      const delta=Math.abs(a[i]-b[i]);
+      diff+=delta;
+      if(delta>23)row++;
+    }
+    count+=row;peak=Math.max(peak,row);
+  }
+  return {cut:diff>30*160*90,local:peak>=7&&count>=12&&count<1680,peak};
 }
 function scaled(box,scale,w,h){
   return clip({x:box.x*scale,y:box.y*scale,width:box.width*scale,height:box.height*scale},w,h);
@@ -47,7 +55,7 @@ function scaled(box,scale,w,h){
 export async function discover(file,scanner,{profile='auto',signal=new AbortController().signal,progress=()=>{}}={}){
   if(file.size>250*1024*1024)throw Error('VIDEO_LIMIT');
   const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS});
-  const small=canvas(1,1),probe=canvas(40,24),sample=canvas(1,1);
+  const small=canvas(1,1),probe=canvas(160,90),sample=canvas(1,1);
   try{
     const track=await input.getPrimaryVideoTrack();
     if(!track)throw Error('NO_VIDEO');
@@ -59,7 +67,8 @@ export async function discover(file,scanner,{profile='auto',signal=new AbortCont
     sample.width=Math.round(w*s);sample.height=Math.round(h*s);
     const ctx=c=>c.getContext('2d',{willReadFrequently:true,alpha:false});
     const g=ctx(small),p=ctx(probe),q=ctx(sample);
-    const fixed=[],moving=[];
+    const fixed=[],moving=[],history=[];
+    let previousPeak=0,rewound=0,lastEvent=-1;
     let active=[],previous,seen=0,scans=0,cuts=0,losses=0,review=false,lastScan=-1,lastTime=0;
     const sink=new VideoSampleSink(track);
     for await(const frame of sink.samples()){
@@ -67,13 +76,18 @@ export async function discover(file,scanner,{profile='auto',signal=new AbortCont
         check(signal);
         const t=Math.max(0,frame.timestamp);
         if(t>301)throw Error('VIDEO_LIMIT');
-        frame.draw(p,0,0,40,24);
-        const tiny=p.getImageData(0,0,40,24).data;
-        const cut=previous&&different(previous,tiny);
+        frame.draw(p,0,0,160,90);
+        const tiny=p.getImageData(0,0,160,90).data;
+        const {cut,local,peak}=previous?change(previous,tiny):{peak:0};
+        const popup=local&&peak>previousPeak*1.7&&t-lastEvent>.17&&
+          (!active.length||peak>=13&&t-lastScan>.26);
+        previousPeak=peak;
+        if(popup)lastEvent=t;
         if(cut)cuts++;
         previous=tiny;
-        const due=!seen||cut||t-lastScan>=1.1;
-        if(!active.length&&!due){lastTime=t;seen++;continue}
+        const due=!seen||cut||popup||t-lastScan>=.86;
+        const keep=!history.length||t-history.at(-1).time>=.077;
+        if(!active.length&&!due&&!keep){lastTime=t;seen++;continue}
         frame.draw(g,0,0,small.width,small.height);
         const image=g.getImageData(0,0,small.width,small.height);
         const lost=[];
@@ -104,9 +118,21 @@ export async function discover(file,scanner,{profile='auto',signal=new AbortCont
             if(active.some(a=>intersect(a.box.keys.at(-1),full)))continue;
             if(b.kind!=='uid')review=true;
             const old=lost.shift();
-            const box=old?.box||{...full,keys:[],startAt:Math.max(0,lastScan)};
+            const box=old?.box||{...full,keys:[],startAt:Math.max(0,cut?t:lastScan)};
             if(!old)moving.push(box);
-            box.keys.push({...full,time:t,cut:true});
+            if(!old&&seen&&!cut&&history.length){
+              // Replay only a short, bounded window in reverse. This covers
+              // motion between discovery scans without another decoder pass.
+              try{
+                const rewind=tracker(image,scaled(full,k,small.width,small.height));
+                for(let i=history.length-1;i>=0;i--){
+                  const prior=history[i],back=rewind(prior.image);
+                  if(!back)break;
+                  box.keys.unshift({...scaled(back,1/k,w,h),time:prior.time});rewound++;
+                }
+              }catch{review=true}
+            }
+            box.keys.push({...full,time:t,cut:!!old||cut||!box.keys.length});
             if(!old&&seen&&!cut)review=true;
             try{
               const match=tracker(image,scaled(full,k,small.width,small.height));
@@ -115,7 +141,11 @@ export async function discover(file,scanner,{profile='auto',signal=new AbortCont
           }
           if(lost.length){losses+=lost.length;review=true}
           if(fixed.length+moving.length>MAX_BOXES)throw Error('TOO_MANY');
-          lastScan=t;
+          lastScan=t;history.length=0;
+        }
+        if(keep||due){
+          history.push({image,time:t});
+          if(history.length>12)history.shift();
         }
         if(seen%10===0||due)progress(t/duration);
         seen++;lastTime=t;
@@ -123,7 +153,7 @@ export async function discover(file,scanner,{profile='auto',signal=new AbortCont
     }
     const boxes=guarded([...fixed,...moving],profile,w,h);
     if(!boxes.length||!seen)throw Error('NO_UID');
-    return {item:{file,w,h,duration,boxes},review,stats:{seen,scans,cuts,losses}};
+    return {item:{file,w,h,duration,boxes},review,stats:{seen,scans,cuts,losses,rewound}};
   }finally{small.width=probe.width=sample.width=0;input.dispose()}
 }
 

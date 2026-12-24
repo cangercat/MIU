@@ -28,11 +28,24 @@ for(let i=0;i<n;i++){
  if(!enc.stdin.write(c.data()))await once(enc.stdin,'drain');
 }
 enc.stdin.end();assert.equal((await exited)[0],0);
-write('inputs.json',JSON.stringify(['picture.png','negative.png','move.mp4'].map(name=>({name,path:join(root,name)}))));
+const late=spawn('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size','1280x720','-framerate','30','-i','pipe:0','-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p',join(root,'late.mp4')],{windowsHide:true,stdio:['pipe','ignore','inherit']});
+const lateExit=once(late,'exit'),small=createCanvas(1280,720),q=small.getContext('2d');
+for(let i=0;i<150;i++){
+  q.fillStyle='#334466';q.fillRect(0,0,1280,720);q.fillStyle='white';q.font='bold 21px Arial';
+  q.fillText('UID 800123456',1086,705);
+  if(i>=10&&i<96){
+    q.fillStyle='#0c1022';q.fillRect(133+i*4,264,220,54);
+    q.fillStyle='white';q.font='bold 27px Arial';q.fillText('UID 800123456',143+i*4,300);
+  }
+  if(i>=110&&i<=122){q.fillStyle='white';q.font='bold 27px Arial';q.fillText('UID 800123456',886,240)}
+  if(!late.stdin.write(small.data()))await once(late.stdin,'drain');
+}
+late.stdin.end();assert.equal((await lateExit)[0],0);
+write('inputs.json',JSON.stringify(['picture.png','negative.png','move.mp4','late.mp4'].map(name=>({name,path:join(root,name)}))));
 execFileSync(require('electron'),[resolve('dist/desktop')],{env:{...process.env,MIU_CHECK_DIR:root},stdio:'inherit',timeout:180000,windowsHide:true});
 const out=join(root,'input','MIU');
 const files=readdirSync(out,{recursive:true}).map(s=>join(out,s));
-const picture=files.find(p=>p.endsWith('.png')),movie=files.find(p=>/\.(mp4|webm)$/.test(p));
+const picture=files.find(p=>p.endsWith('.png')),movie=files.find(p=>/move-MIU-.*\.(mp4|webm)$/.test(p));
 assert(picture&&movie,'Missing exports');assert.equal(files.filter(p=>p.endsWith('.png')).length,1);
 g.drawImage(await loadImage(readFileSync(picture)),0,0);
 const pixels=g.getImageData(1548,1008,280,28).data;
@@ -47,6 +60,19 @@ for(let i=0;i<n;i++){
   for(let j=t;j<t+h;j++)for(let k=l;k<l+w;k++)peak=Math.max(peak,raw[off+j*960+k]);
  assert(peak<55,'uncovered at '+i+' peak '+peak);
 }
+const flash=files.find(p=>/late-MIU-.*\.(mp4|webm)$/.test(p));
+assert(flash&&flash.includes('Review'),'Lost targets must be flagged');
+const extra=execFileSync('ffmpeg',['-v','error','-i',flash,'-pix_fmt','gray','-f','rawvideo','pipe:1'],{maxBuffer:150*1024*1024});
+assert.equal(extra.length,1280*720*150);
+for(let i=0;i<150;i++){
+  const boxes=[[1087,690,151,15]];
+  if(i>=10&&i<96)boxes.push([144+i*4,281,188,19]);
+  if(i>=110&&i<=122)boxes.push([887,221,188,19]);
+  for(const [x,y,w,h] of boxes){
+    for(let v=y;v<y+h;v++)for(let u=x;u<x+w;u++)peak=Math.max(peak,extra[i*1280*720+v*1280+u]);
+    assert(peak<55,'late UID exposed at '+i);
+  }
+}
 const report=JSON.parse(readFileSync(join(root,'report.json')));
-console.log('Desktop verified',n,'frames, peak gray',peak);
-writeFileSync('.qa/desktop-report.json',JSON.stringify({report,peak,frames:n}));
+console.log('Desktop verified',n+150,'frames, peak gray',peak);
+writeFileSync('.qa/desktop-report.json',JSON.stringify({report,peak,frames:n+150}));

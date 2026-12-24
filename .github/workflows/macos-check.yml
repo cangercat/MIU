@@ -2,6 +2,12 @@
 name: MIU macOS compatibility
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Run the full regression suite or just desktop and core tests
+        type: choice
+        options: [full, desktop]
+        default: full
 
 permissions:
   contents: read
@@ -42,10 +48,10 @@ jobs:
       - name: Core and CLI
         run: npm test
       - name: Screenshot detection
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.build.outcome == 'success' }}
         run: node tests/ocr.mjs
       - name: Playwright WebKit image tests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.build.outcome == 'success' }}
         run: |
           node node_modules/playwright-core/cli.js install webkit
           node tests/ui.mjs webkit
@@ -83,7 +89,7 @@ jobs:
           ffmpeg -version
           ffprobe -version
       - name: Chrome image tests
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: node tests/ui.mjs chromium
       - name: Background folder, screenshot, scene cut and automatic export
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
@@ -104,16 +110,16 @@ jobs:
           compression-level: 0
           retention-days: 7
       - name: Chrome H.264 cut and tracking · 150 frames
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: MIU_TEST_WIDTH=1920 MIU_TEST_SCENE=cut node tests/video.mjs
       - name: Chrome H.264 at 60 fps · 300 frames
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: MIU_TEST_WIDTH=1920 MIU_TEST_RATE=60 node tests/video.mjs
       - name: Chrome WebM VP9 · 150 frames
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: MIU_TEST_FORMAT=webm node tests/video.mjs
       - name: Chrome MOV handoff and export · 900 frames
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: node tests/stream.mjs
       - name: Print measurements
         if: always()
