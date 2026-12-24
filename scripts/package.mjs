@@ -5,13 +5,13 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const modulePaths=(folder,names)=>names.split(' ').map(name=>folder+'/'+name+'.mjs');
-const docs=['README.md','LICENSE','docs/integration.md','docs/compatibility.md','docs/verification.md','docs/video.png','docs/ranking.json','docs/samples.json','docs/measurements.json'];
+const docs=['README.md','LICENSE','docs/automatic.md','docs/integration.md','docs/compatibility.md','docs/verification.md','docs/video.png','docs/ranking.json','docs/samples.json','docs/measurements.json'];
 const app=['dist/MIU.html','dist/miu.js','dist/THIRD-PARTY.txt'];
 const source=[...docs,'.gitignore','.gitattributes','.github/workflows/macos-check.yml','package.json','package-lock.json','src/index.html','src/style.css',
   'tools/mac-check/start.html','tools/mac-check/check.mjs',
-  'tests/fixtures/uid.avif','tests/fixtures/uid.jxl','tests/fixtures/uid.bmp.gz',
+  'tests/fixtures/batch.png','tests/fixtures/uid.avif','tests/fixtures/uid.jxl','tests/fixtures/uid.bmp.gz',
   ...modulePaths('src','app automatic browser chunks cli codec core demo engine formats images locale locate motion open sdk video worker'),
-  ...modulePaths('scripts','build desktop package release'),
+  ...modulePaths('scripts','build desktop overlays package release'),
   ...modulePaths('desktop','main runner watch'),
   ...'preload.cjs processor.cjs processor.html process.js settings.html settings.js settings.css'.split(' ').map(f=>'desktop/'+f),
   ...modulePaths('tests','benchmark core.test desktop exercise interop ocr public stream ui video watch.test')];

@@ -1,6 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync as read,writeFileSync as write,copyFileSync as copy} from 'node:fs';
+import {readFileSync as read,writeFileSync as write,copyFileSync as copy,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {zipSync,unzipSync} from 'fflate';
@@ -35,6 +35,11 @@ assert.deepEqual(Object.keys(disk).sort(),Object.keys(tree).sort());
 for(const [name,bytes] of Object.entries(disk))assert(Buffer.from(bytes).equals(tree[name]),name);
 const assets=['MIU.html','MIU.zip','MIU-integrations.zip',kit,'MIU-demo.mp4','MIU-demo-redacted.mp4',
   'MIU-source.zip','miu.js','THIRD-PARTY.txt'];
+await import('./overlays.mjs');
+assets.push('MIU-OBS.zip');
+for(const name of ['MIU-macOS-x64.zip','MIU-macOS-arm64.zip','MIU-Windows-x64.zip']){
+  if(existsSync('dist/'+name))assets.push(name);
+}
 const hashes=assets.map(name=>sha(read('dist/'+name)).digest('hex')+'  '+name);
 write('dist/SHA256SUMS.txt',hashes.join('\n')+'\n');
 console.log('Verified the Mac kit and wrote checksums for '+assets.length+' files.');

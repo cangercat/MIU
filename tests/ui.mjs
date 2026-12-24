@@ -17,8 +17,10 @@ const app=pathToFileURL(resolve('dist/MIU.html')).href;
 const fixture=createCanvas(1280,720),ct=fixture.getContext('2d');
 ct.fillStyle='#285478';ct.fillRect(0,0,1280,720);
 const empty=fixture.toBuffer('image/png');
-ct.font='bold 20px Arial';ct.fillStyle='white';ct.fillText('UID: 800123456',1080,700);
-const png=fixture.toBuffer('image/png');
+// Keep the same glyphs on runners with different font installations.
+const png=read('tests/fixtures/batch.png');
+ct.drawImage(await loadImage(png),0,0);
+assert(ct.getImageData(1080,680,195,30).data.some((v,i)=>i%4===0&&v===255));
 const test={name:'图 <a> 002.png',mimeType:'image/png',buffer:png};
 const second={name:'secure.jpg',mimeType:'image/jpeg',buffer:fixture.toBuffer('image/jpeg')};
 const errors=[];
@@ -69,7 +71,18 @@ try{
  await p.click('#clear');await p.setInputFiles('#files',[test,second]);
  await waitScan(p);
  await p.waitForFunction(()=>document.querySelectorAll('#strip button').length===2);
- await p.check('#review');await p.click('#next');await waitScan(p);await p.check('#review');
+ for(let index=0;index<2;index++){
+   if(index){await p.click('#next');await waitScan(p)}
+   const snapshot=await p.evaluate(()=>({
+     ready:!document.querySelector('#review').disabled,
+     count:document.querySelectorAll('.box').length,
+     status:document.querySelector('#notice').textContent,
+     width:document.querySelector('#picture').width,
+     height:document.querySelector('#picture').height
+   }));
+   assert(snapshot.ready&&snapshot.count===1,'batch item '+index+' '+JSON.stringify(snapshot));
+   await p.check('#review');
+ }
  const [name,bytes]=await download(p,'save');await checkPng(bytes,1280,720);assert(name.startsWith('redacted-'));
  const [zname,zip]=await download(p,'all');const files=unzipSync(zip);
  assert.equal(Object.keys(files).length,2);
@@ -118,6 +131,11 @@ try{
  assert.equal(await p.locator('.box').count(),1);
  assert.match(await p.innerText('#notice'),/仅检查了右下角/);
  await p.click('#clear');assert(!(await p.isChecked('#fast')));
+ await p.check('#auto');
+ const [automatic]=await Promise.all([p.waitForEvent('download'),p.setInputFiles('#files',test)]);
+ await checkPng(read(await automatic.path()),1280,720);
+ assert.equal(await p.isVisible('#home'),true);
+ await p.uncheck('#auto');
  await p.close();
  console.log(engine,'offline UI + full PNG + ZIP + paste/copy adapter + formats OK',extras);
  const q=await browser.newPage();

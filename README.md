@@ -2,13 +2,35 @@
 
 **My Invisible UID = Mask In-Game UID**
 
-分享游戏截图或录屏前，在本机遮住 UID。可以批量处理图片，也可以让遮挡框跟随视频里的文字。预览、识别和导出都在本机完成。
+把常用截图和录屏目录添加到雾喵，新文件就会在本机自动遮码，原件保持不变。也可以直接打开单文件版，拖入图片或视频。
 
 **[下载 MIU.html](https://github.com/cangercat/MIU/releases/latest/download/MIU.html)**　·　[备用 ZIP](https://github.com/cangercat/MIU/releases/latest/download/MIU.zip)　·　[查看发布说明](https://github.com/cangercat/MIU/releases/latest)　·　[接入文档](docs/integration.md)
 
 ![在雾喵中复核视频里的固定和移动遮挡框](docs/video.png)
 
-## 打开
+## 自动遮码 · Windows 和 macOS
+
+| 桌面版 | 下载 |
+| --- | --- |
+| Windows 64 位 | [MIU-Windows-x64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-Windows-x64.zip) |
+| Mac · Apple 芯片 | [MIU-macOS-arm64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-macOS-arm64.zip) |
+| Mac · Intel | [MIU-macOS-x64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-macOS-x64.zip) |
+
+需要直播时固定遮住角落，可单独下载 [OBS 本地遮挡层](https://github.com/cangercat/MIU/releases/latest/download/MIU-OBS.zip)。未安装或无法打开桌面版时，也可以使用上方的单文件版。
+
+桌面版解压后打开 `MIU.exe` 或 `MIU.app`，选择「添加文件夹」，指定游戏截图或录屏保存的位置。可以添加多个目录。想在下次登录时继续处理，勾选「登录后自动启动」。关闭窗口会保留托盘或菜单栏图标，从图标菜单退出才会停止监听。
+
+- 只处理添加目录后新建或修改的文件。不会递归处理子目录。文件写入稳定后逐个处理，结果保存在各自目录下的 `MIU/Auto`。启动时会检查错过的新文件。
+- 遇到跟踪中断、疑似长数字等情况，副本放入 `MIU/Review`。可以选择所有副本都待复核。没有找到可遮挡的区域时不生成副本，处理记录会显示原因。需要时打开「手动编辑」补遮。
+- 默认检查两侧角落与画面内的文字候选。若界面固定，可以额外始终遮住右下角、左下角或两侧。固定区域即使没有数字也会变黑。
+- 剪贴板图片监听默认关闭。启用后本机处理新图片，把副本放进第一个目录，不替换剪贴板内容。不要直接粘贴原始截图。
+- 不会上传文件，也不会自动替你分享。请检查将要发布的副本，并关闭截图软件针对原件的自动上传。开场、新菜单、短暂出现的编号、切镜、低对比度和快速变焦尤其容易漏遮。音轨默认保留，可选择静音。
+
+**单文件版**　下载新版 `MIU.html`，打开后勾选「自动遮码并下载副本」。浏览器允许保存本地偏好时会记住选择。拖入文件后自动下载，多张图片会打包为 ZIP，清单按导入顺序标出未导出的项目。此方式需要提供文件，后台监听由桌面版提供。
+
+[实图与自动处理测试](docs/automatic.md) · [接入已有工具及 OBS](docs/integration.md)
+
+## 手动复核模式
 
 Windows 和 macOS 使用同一个 `MIU.html`。把文件保存到电脑，用新版 Chrome 打开即可。Windows 也可尝试 Edge。无需安装运行库，无需账户，也无需为识别再下载模型。点「试用示例」可先体验截图流程。
 
@@ -41,7 +63,7 @@ npm run build
 - **转场**　默认在关键帧之间直线移动。切镜头时，在新画面上调整框并选择「瞬移」，让它保持旧位置直到切换。跟丢时会保留最后位置，点击「定位到跟丢处」调整后再跟随。两侧箭头可跳到相邻关键帧。
 - **发布前**　播放检查整段，尤其是快速运动、变焦、遮挡、弹窗和切镜处。确认后导出新的 MP4 或 WebM。预览静音，默认保留主音轨。如有语音隐私请勾选「导出静音视频」。字幕、额外轨道和 HDR 不保证保留。
 
-**自动识别可能漏检或误检。** MIU 不会持续搜索后来出现的所有 UID，也不会检查语音。字幕、聊天、昵称、二维码和其他隐私信息请手动复核。请保留原文件，分享前打开副本再检查一遍。关闭页面会丢弃编辑记录。
+**自动识别可能漏检或误检。** 手动模式在导入时只检查首帧右下角。自动模式对首帧、切镜、局部突变和定期抽样的画面重新检查，再按帧跟随已发现的目标。检测并非每帧全文识别，不能保证识别所有 UID。字幕、语音、聊天、昵称、二维码等请另行检查。关闭页面会丢弃编辑记录。
 
 ## 接入其他工具
 
@@ -53,11 +75,14 @@ npm run build
 
 ## 开发与许可
 
+开发桌面版请使用 Node.js 22 和当前系统对应的架构。运行 `npm ci --include=optional`、`node node_modules/electron/install.js` 后可用 `npm run desktop` 启动。`npm run desktop:package` 为本机生成压缩包，`node scripts/overlays.mjs` 生成 OBS 固定遮挡层。Mac 产物使用本地签名，未进行 Apple 公证。Windows 产物未用商业证书签名。
+
 ```sh
 npm test
 npm run test:ocr
 npm run test:ui
 npm run test:video
+npm run test:desktop
 npm run package
 ```
 

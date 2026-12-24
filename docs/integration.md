@@ -1,5 +1,32 @@
 # 把截图或录屏交给雾喵
 
+## 自动处理
+
+如果原工具能保存到指定目录，把同一个目录添加到 MIU 桌面版即可。原工具继续写自己的文件。MIU 等待文件大小和时间戳稳定，再向该目录的 `MIU/Auto` 或 `MIU/Review` 写副本。不要把这两个输出目录重新设为输入。接入方应分别处理未生成副本、需要复核和普通副本三种结果。不要把任意目录用作自动发布队列。
+
+浏览器里可以直接调用 `dist/miu.js`。视频处理需要浏览器支持相应编解码器，并在允许使用 WebCodecs 的本地文件页或安全上下文中执行。
+
+```js
+const client = MIU.createClient();
+try {
+  const result = await MIU.automatic(file, client, {
+    profile: 'auto', // auto | left | right | both
+    mute: false,
+    progress: fraction => console.log(Math.round(fraction * 100))
+  });
+  // The host decides where to save a new copy. Never replace the source.
+  await saveCopy(result.blob, result.ext, result.review ? 'Review' : 'Auto');
+} finally {
+  client.close();
+}
+```
+
+`file` 是浏览器的 File 对象，`saveCopy` 由宿主实现。处理多个文件时可以在循环外创建一个 client，顺序复用，最后关闭。未命中且未指定固定遮挡时会抛出 `NO_UID`。`result.review` 表示需要额外检查，不能用它证明内容没有隐私信息。自动处理与需传入复核标志的 CLI 是两个独立入口。
+
+### OBS 固定遮挡
+
+解压 `MIU-OBS.zip`，在 OBS 的游戏画面上方添加[浏览器源](https://obsproject.com/kb/browser-source)，选择本地文件。`MIU-Genshin.html` 遮右下角，`MIU-StarRail.html` 遮左下角，`MIU-Both.html` 遮两侧。将浏览器源宽高和位置设成与游戏源一致，并预览一段测试录制。它只绘制固定的黑框，直播时不会动态跟随。要处理会移动的编号，请把录制完成的文件交给桌面版。
+
 | 已有能力 | 接入方式 | 宿主需要处理什么 |
 | --- | --- | --- |
 | 只会保存图片或录屏 | 拖入 `MIU.html`，截图也能直接粘贴 | 无需修改 |
