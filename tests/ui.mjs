@@ -94,6 +94,9 @@ try{
  await waitScan(p);assert(await p.isDisabled('#review'));await p.click('#corner');await p.check('#review');assert(await p.isEnabled('#save'));
  await p.click('#clear');
  await p.setInputFiles('#files',{name:'x.png',mimeType:'image/png',buffer:Buffer.from('<script>throw 1</script>')});
+ // The home screen remains visible until validation finishes. Wait for the
+ // rejection so the paste below cannot race the pending File.arrayBuffer().
+ await p.waitForFunction(()=>!document.querySelector('#toast').hidden&&document.querySelector('#toast').textContent.includes('文件无法读取'));
  assert(await p.isVisible('#home'));
  await p.evaluate(async b64=>{
    const f=new File([Uint8Array.from(atob(b64),s=>s.charCodeAt(0))],'test.png',{type:'image/png'});
