@@ -44,8 +44,8 @@ jobs:
           npm run build
           shasum -a 256 dist/MIU.html dist/miu.js
           node scripts/package.mjs
-      - name: Repeat Chrome image tests on Intel
-        timeout-minutes: 7
+      - name: Trace Intel Chrome test progress
+        timeout-minutes: 6
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
@@ -54,4 +54,13 @@ jobs:
           fi
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
           git rev-parse HEAD
-          node tests/ui.mjs chromium
+          set -o pipefail
+          DEBUG=pw:api node tests/ui.mjs chromium 2>&1 | awk '/pw:api (=>|<=)|TimeoutError|AssertionError|at file:|^chromium /{ print; fflush() }'
+      - name: Check the same Chrome tests with software rendering
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          printf '%s\n' '#!/bin/bash' 'exec "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --disable-gpu "$@"' > "$RUNNER_TEMP/miu-chrome"
+          chmod 700 "$RUNNER_TEMP/miu-chrome"
+          set -o pipefail
+          CHROME_BIN="$RUNNER_TEMP/miu-chrome" DEBUG=pw:api node tests/ui.mjs chromium 2>&1 | awk '/pw:api (=>|<=)|TimeoutError|AssertionError|at file:|^chromium /{ print; fflush() }'
