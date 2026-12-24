@@ -77,10 +77,12 @@ try{
      ready:!document.querySelector('#review').disabled,
      count:document.querySelectorAll('.box').length,
      status:document.querySelector('#notice').textContent,
+     glyphPixels:document.querySelector('#picture').getContext('2d').getImageData(1060,680,220,30)
+       .data.reduce((n,v,i)=>n+Number(i%4===0&&v>=200),0),
      width:document.querySelector('#picture').width,
      height:document.querySelector('#picture').height
    }));
-   assert(snapshot.ready&&snapshot.count===1,'batch item '+index+' '+JSON.stringify(snapshot));
+   assert(snapshot.glyphPixels>100&&snapshot.ready&&snapshot.count===1,'batch item '+index+' '+JSON.stringify(snapshot));
    await p.check('#review');
  }
  const [name,bytes]=await download(p,'save');await checkPng(bytes,1280,720);assert(name.startsWith('redacted-'));

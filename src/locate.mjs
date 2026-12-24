@@ -102,14 +102,19 @@ export function hudBands({width:w,height:h,data}){
   return boxes.map(({score,...box})=>box);
 }
 
-export function findUids(image,find,recognize){
-  const {width:w,height:h}=image,lines=find(image);
-  const boxes=hudBands(image);
+export function expandHud(image,lines,boxes){
+  const {width:w,height:h}=image;
   for(const row of lines){
     if(row.y<h*.92||row.width>w*.28||row.num<7)continue;
     const edge=boxes.find(b=>row.x<b.x+b.width&&row.x+row.width>b.x);
     if(edge)Object.assign(edge,union(edge,clip({x:row.x-5,y:row.y-4,width:row.width+10,height:row.height+8},w,h)));
   }
+  return boxes;
+}
+
+export function findUids(image,find,recognize){
+  const {width:w,height:h}=image,lines=find(image);
+  const boxes=expandHud(image,lines,hudBands(image));
   const candidates=[];
   for(const l of lines){
     if(boxes.some(b=>l.x>=b.x&&l.y>=b.y&&l.x+l.width<=b.x+b.width))continue;

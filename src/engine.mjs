@@ -1,5 +1,5 @@
 import {candidates,mergeDetections,MAX_BOXES,validate,VERSION} from './core.mjs';
-import {findUids,lineFinder} from './locate.mjs';
+import {expandHud,findUids,hudBands,lineFinder} from './locate.mjs';
 
 // A small, explicit memory boundary around the LSTM-only Tesseract build.
 export async function createScanner(factory,wasmBinary,language) {
@@ -61,6 +61,15 @@ export async function createScanner(factory,wasmBinary,language) {
         const frame={x:0,y:0,width:w,height:h};
         hits.push(...recognize(image,frame,scale,true));
         hits.push(...recognize(image,frame,scale,'dark'));
+      }
+      // OCR can return no tokens for a clearly visible line of small HUD text.
+      // Use the automatic scanner's shape cues for uncovered corners only.
+      // Keep these as suggestions that still require confirmation.
+      const missing=hudBands(image).filter(b=>
+        (scope==='full'||b.x>=x)&&!hits.some(a=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y+a.height>b.y)
+      );
+      if(missing.length){
+        for(const b of expandHud(image,find(image),missing))hits.push({...b,kind:'partial'});
       }
       const all=mergeDetections(hits);
       return {version:VERSION,width:w,height:h,scope,boxes:all.slice(0,MAX_BOXES),

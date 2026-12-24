@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {redact,corner,clip,candidates,mergeDetections,normalizeFilename} from '../src/core.mjs';
 import {at,place,tracker,frameBoxes} from '../src/motion.mjs';
+import {createScanner} from '../src/engine.mjs';
 import {inspect} from '../src/formats.mjs';
 import {blobWriter} from '../src/chunks.mjs';
 import {createCanvas,loadImage} from '@napi-rs/canvas';
@@ -11,6 +12,41 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 const img={data:new Uint8ClampedArray(8*4*4).fill(69),width:8,height:4};
 const b={x:2,y:1,width:2,height:2};
+test('a missed OCR read keeps a reviewable HUD mask in batch and quick scans',async()=>{
+  // Reproduce the empty recognition result seen in Apple silicon WebKit.
+  const scanner=await createScanner(async()=>({
+    FS:{writeFile(){}},HEAPU8:new Uint8Array(4096*1024),_malloc:()=>1,_free(){},destroy(){},
+    TessBaseAPI:class{
+      Init(){return 0} SetVariable(){} SetImage(){} SetSourceResolution(){} SetPageSegMode(){}
+      GetTSVText(){return ''} Clear(){} End(){}
+    }
+  }));
+  const w=1280,h=720,c=createCanvas(w,h),g=c.getContext('2d');
+  const fixture=await loadImage(readFileSync(new URL('./fixtures/batch.png',import.meta.url)));
+  g.drawImage(fixture,0,0);
+  try{
+    for(const scope of ['full','corner','auto']){
+      const px=g.getImageData(0,0,w,h);
+      const {boxes,needsReview}=scanner.scan(px,{scope});
+      assert.equal(boxes.length,1,scope);
+      assert.equal(needsReview,true);
+      const out=redact(px,boxes);
+      let glyphs=0;
+      for(let y=680;y<710;y++)for(let x=1060;x<w;x++){
+        const offset=4*(y*w+x);
+        if(px.data[offset]<200)continue;
+        glyphs++;
+        assert.deepEqual([...out.data.subarray(offset,offset+4)],[0,0,0,255]);
+      }
+      assert(glyphs>100);
+    }
+    g.fillStyle='#285478';g.fillRect(0,0,w,h);
+    for(const scope of ['corner','full','auto'])assert.deepEqual(scanner.scan(g.getImageData(0,0,w,h),{scope}).boxes,[]);
+    g.drawImage(fixture,-1060,0);
+    assert.deepEqual(scanner.scan(g.getImageData(0,0,w,h),{scope:'corner'}).boxes,[]);
+    assert.equal(scanner.scan(g.getImageData(0,0,w,h),{scope:'full'}).boxes.length,1);
+  }finally{scanner.close()}
+});
 test('outward rounding clips only to visible pixels',()=>{
   assert.deepEqual(clip({x:-.5,y:1.4,width:2.6,height:1.1},8,4),{x:0,y:1,width:3,height:2});
   for(const dims of [[1,1],[1080,1920],[3840,2160]]){
