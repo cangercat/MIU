@@ -5,7 +5,8 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const modulePaths=(folder,names)=>names.split(' ').map(name=>folder+'/'+name+'.mjs');
-const docs=['README.md','LICENSE','docs/automatic.md','docs/integration.md','docs/compatibility.md','docs/verification.md','docs/video.png','docs/ranking.json','docs/samples.json','docs/measurements.json'];
+const docs=['README.md','README.en.md','LICENSE','docs/media/MIU-zh.srt','docs/media/MIU-en.srt',
+  'docs/automatic.md','docs/integration.md','docs/compatibility.md','docs/verification.md','docs/video.png','docs/ranking.json','docs/samples.json','docs/measurements.json'];
 const app=['dist/MIU.html','dist/miu.js','dist/THIRD-PARTY.txt'];
 const source=[...docs,'.gitignore','.gitattributes','.github/workflows/macos-check.yml','package.json','package-lock.json','src/index.html','src/style.css',
   'tools/mac-check/start.html','tools/mac-check/check.mjs',

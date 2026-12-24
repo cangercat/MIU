@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:04,000
+Still masking your UID by hand?
+
+2
+00:00:04,000 --> 00:00:06,500
+MIU auto-masks UIDs
+in screenshots and clips.
+
+3
+00:00:06,500 --> 00:00:09,200
+Click Add folder.
+Choose your capture folder.
+
+4
+00:00:09,200 --> 00:00:11,600
+Close the window.
+MIU keeps running.
+
+5
+00:00:11,600 --> 00:00:14,000
+Save screenshots and clips as usual.
+
+6
+00:00:14,000 --> 00:00:16,667
+Watch the UID in the bottom-right corner.
+
+7
+00:00:16,667 --> 00:00:17,933
+UID hidden in the copy.
+
+8
+00:00:17,933 --> 00:00:20,600
+Originals stay put.
+Copies go to MIU/Auto.
+
+9
+00:00:20,600 --> 00:00:24,000
+One UID moves with the cat.
+One stays in the corner.
+
+10
+00:00:24,000 --> 00:00:26,500
+Original on the left.
+Masked copy on the right.
+
+11
+00:00:26,500 --> 00:00:29,000
+After the cut, both UIDs stay hidden.
+
+12
+00:00:29,000 --> 00:00:32,000
+Check before sharing.
+Flagged copies go to MIU/Review.
+
+13
+00:00:32,000 --> 00:00:36,000
+Get MIU for Windows or macOS
+on GitHub Releases. Free and open source.

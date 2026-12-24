@@ -1,12 +1,18 @@
 # 雾喵 MIU
 
+**简体中文** · [English](README.en.md)
+
 **My Invisible UID = Mask In-Game UID**
 
 把常用截图和录屏目录添加到雾喵，新文件就会在本机自动遮码，原件保持不变。也可以直接打开单文件版，拖入图片或视频。
 
-**[下载 MIU.html](https://github.com/cangercat/MIU/releases/latest/download/MIU.html)**　·　[备用 ZIP](https://github.com/cangercat/MIU/releases/latest/download/MIU.zip)　·　[查看发布说明](https://github.com/cangercat/MIU/releases/latest)　·　[接入文档](docs/integration.md)
+**[下载桌面版](#自动遮码--windows-和-macos)**　·　[下载 MIU.html](https://github.com/cangercat/MIU/releases/latest/download/MIU.html)　·　[备用 ZIP](https://github.com/cangercat/MIU/releases/latest/download/MIU.zip)　·　[查看发布说明](https://github.com/cangercat/MIU/releases/latest)　·　[接入文档](docs/integration.md)
 
-![在雾喵中复核视频里的固定和移动遮挡框](docs/video.png)
+**36 秒演示** · [中文字幕](docs/media/MIU-zh.srt)
+
+选一次文件夹，截图和录屏就能自动遮 UID。从第 24 秒开始，看看飞猫下方和右下角的两处 UID 在切镜后的变化。
+
+https://github.com/user-attachments/assets/0cfb6ea9-6bb9-43d4-884a-9f0b6161778c
 
 ## 自动遮码 · Windows 和 macOS
 
@@ -33,6 +39,8 @@
 [实图与自动处理测试](docs/automatic.md) · [接入已有工具及 OBS](docs/integration.md)
 
 ## 手动复核模式
+
+![在雾喵中复核视频里的固定和移动遮挡框](docs/video.png)
 
 Windows 和 macOS 使用同一个 `MIU.html`。把文件保存到电脑，用新版 Chrome 打开即可。Windows 也可尝试 Edge。无需安装运行库，无需账户，也无需为识别再下载模型。点「试用示例」可先体验截图流程。
 
