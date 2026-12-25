@@ -6,6 +6,8 @@
 
 Choose where your games save screenshots and recordings. MIU watches those folders on your computer, masks player IDs in new captures and saves separate copies. For occasional edits, open the single HTML file and drop in a screenshot or clip.
 
+**New in v0.3.0**　Check that your screenshots and game saves made it to a backup before switching computers or uninstalling a game. Expand **Check screenshot and save backups** in the desktop app or [download the standalone checker](https://github.com/cangercat/MIU/releases/latest/download/MIU-Check.html).
+
 **[Download the desktop app](#automatic-masking-on-windows-and-macos)** · [Download MIU.html](https://github.com/cangercat/MIU/releases/latest/download/MIU.html) · [ZIP](https://github.com/cangercat/MIU/releases/latest/download/MIU.zip) · [Release notes](https://github.com/cangercat/MIU/releases/latest) · [Integration guide](docs/integration.md)
 
 **36-second demo** · [English captions](docs/media/MIU-en.srt)
@@ -19,6 +21,7 @@ https://github.com/user-attachments/assets/3804fc8c-f573-4a55-821e-6a95c901b1b5
 | Desktop app | Download |
 | --- | --- |
 | Windows x64 | [MIU-Windows-x64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-Windows-x64.zip) |
+| Windows ARM64 | [MIU-Windows-arm64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-Windows-arm64.zip) |
 | Mac with Apple silicon | [MIU-macOS-arm64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-macOS-arm64.zip) |
 | Mac with Intel processor | [MIU-macOS-x64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-macOS-x64.zip) |
 
@@ -81,6 +84,14 @@ Add an **Open with MIU** action to pass a local capture to the editor. You can a
 
 The detailed guides are in Chinese.
 
+## Check a backup
+
+1. Close the game and let your backup finish. Open the desktop checker or open `MIU-Check.html` in Chrome or Edge and select **EN**.
+2. Select the original and backup folders. Confirm they are different folders, then click **Compare files**.
+3. Review missing, changed and unreadable files. If a byte-for-byte copy has a different name or path, MIU lists it under **Other path**. A game may need the original path to load a save.
+
+MIU checks subfolders on demand, compares SHA-256 hashes locally and leaves the files untouched. It does not start a watcher or upload anything. Empty files, files over 128 MiB and read errors are reported separately. Redacted copies differ from the originals. Keep your originals until you know the backup is on independent storage and the game can load it. The checker cannot establish either of those facts or rule out hard links.
+
 ## Build and test
 
 Use Node.js 20 or later for the web build. Installing dependencies requires internet access.
@@ -98,12 +109,15 @@ npm run test:ocr
 npm run test:ui
 npm run test:video
 npm run test:desktop
+npm run test:backup
 npm run package
 ```
 
 Browser tests use Chrome. Set `CHROME_BIN` to override its location. Video tests also need `ffmpeg` and `ffprobe`. See [GitHub Actions](https://github.com/cangercat/MIU/actions/workflows/macos-check.yml) for Apple silicon and Intel tests. Safari, Finder and system clipboard behavior still need separate checks on a Mac desktop.
 
 `npm run release:build` rebuilds sample clips, test packages and checksums locally. It does not push commits or publish a release.
+
+See [Windows x64 and ARM64 builds](https://github.com/cangercat/MIU/actions/workflows/windows-check.yml) and [macOS builds](https://github.com/cangercat/MIU/actions/workflows/macos-check.yml). For .NET integration, see [MiuAction.cs](examples/MiuAction.cs).
 
 ## License
 

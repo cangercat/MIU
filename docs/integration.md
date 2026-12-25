@@ -36,6 +36,8 @@ try {
 
 ## 1. 添加外部动作
 
+使用 .NET 的工具可参考 [MiuAction.cs](../examples/MiuAction.cs)。把用户指定的 Node.js 绝对路径、解压后的接入包根目录和已保存文件列表传给 `MiuAction.Prepare`，再用 `Process.Start` 打开本机复核页面。请在界面保留取消和原有导出方式，不能把启动成功当作用户已完成遮码。
+
 解压接入包，保留 `src` 和 `dist` 的相对位置。使用 Node.js 20 或更高版本。`open.mjs` 只用标准库，无需在接入包中安装 npm 依赖。
 
 ```sh

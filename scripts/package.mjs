@@ -5,18 +5,18 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const modulePaths=(folder,names)=>names.split(' ').map(name=>folder+'/'+name+'.mjs');
-const docs=['README.md','README.en.md','LICENSE','docs/media/MIU-zh.srt','docs/media/MIU-en.srt',
+const docs=['README.md','README.en.md','LICENSE','docs/media/MIU-zh.srt','docs/media/MIU-en.srt','examples/MiuAction.cs',
   'docs/automatic.md','docs/integration.md','docs/compatibility.md','docs/verification.md','docs/video.png','docs/ranking.json','docs/samples.json','docs/measurements.json'];
 const app=['dist/MIU.html','dist/miu.js','dist/THIRD-PARTY.txt'];
-const source=[...docs,'.gitignore','.gitattributes','.github/workflows/macos-check.yml','package.json','package-lock.json','src/index.html','src/style.css',
+const source=[...docs,'.gitignore','.gitattributes','.github/workflows/macos-check.yml','.github/workflows/windows-check.yml','package.json','package-lock.json','src/index.html','src/style.css',
   'tools/mac-check/start.html','tools/mac-check/check.mjs',
   'tests/fixtures/batch.png','tests/fixtures/uid.avif','tests/fixtures/uid.jxl','tests/fixtures/uid.bmp.gz',
   ...modulePaths('src','app automatic browser chunks cli codec core demo engine formats images locale locate motion open sdk video worker'),
-  ...modulePaths('scripts','build desktop overlays package release'),
+  ...modulePaths('scripts','backup-page build desktop overlays package release'),
   ...modulePaths('desktop','main runner watch'),
-  ...'preload.cjs processor.cjs processor.html process.js settings.html settings.js settings.css'.split(' ').map(f=>'desktop/'+f),
-  ...modulePaths('tests','benchmark bundle core.test desktop exercise interop ocr public stream ui video watch.test')];
-const bridge=[...docs,...app,...modulePaths('src','core formats open')];
+  ...'preload.cjs processor.cjs processor.html process.js settings.html settings.js settings.css backup.js'.split(' ').map(f=>'desktop/'+f),
+  ...modulePaths('tests','backup benchmark bundle core.test desktop exercise interop ocr public stream ui video watch.test')];
+const bridge=[...docs,...app,'dist/MIU-Check.html',...modulePaths('src','core formats open')];
 function pack(name,files){
   const tree={};
   for(const f of files){
@@ -33,6 +33,6 @@ function pack(name,files){
   console.log(name,files.length,'files verified');
   return path;
 }
-const artifacts=[...app,pack('MIU-source',source),pack('MIU-integrations',bridge),pack('MIU',['dist/MIU.html','dist/THIRD-PARTY.txt','LICENSE'])];
+const artifacts=[...app,'dist/MIU-Check.html',pack('MIU-source',source),pack('MIU-integrations',bridge),pack('MIU',['dist/MIU.html','dist/MIU-Check.html','dist/THIRD-PARTY.txt','LICENSE'])];
 const sums=artifacts.map(path=>createHash('sha256').update(read(path)).digest('hex')+'  '+path.slice(5));
 write('dist/SHA256SUMS.txt',sums.join('\n')+'\n');

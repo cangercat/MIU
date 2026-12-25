@@ -23,8 +23,16 @@
 <label><span id="clip"></span><input type="checkbox" id="clipboard"></label>
 <p id="clipnote" hidden></p>
 </section>
+<section id="backup"><details>
+<summary></summary><p data-note></p>
+<div class="row"><button data-side="0"></button><span data-info="0"></span></div>
+<div class="row"><button data-side="1"></button><span data-info="1"></span></div>
+<label><span data-confirm></span><input type="checkbox" data-distinct></label>
+<div class="row"><button class="primary" data-check disabled></button><button data-clear></button></div>
+<p data-result role="status"></p><ul data-files></ul><p data-help></p>
+</details></section>
 <section id="recent" hidden><h2 id="log"></h2><ul id="events"></ul></section>
 <p id="footer"></p>
 <div role="alert" id="alert" hidden></div>
 </main>
-<script src="settings.js"></script></body></html>
+<script src="settings.js"></script><script src="backup.js"></script></body></html>

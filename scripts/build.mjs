@@ -2,6 +2,7 @@ import {build} from 'esbuild';
 import {readFileSync as read,mkdirSync,writeFileSync as write,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {VERSION} from '../src/core.mjs';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const text=p=>read(p,'utf8').replace(/\r\n/g,'\n');
 const base='node_modules/tesseract.js-core/';
@@ -41,9 +42,11 @@ const app=(await pack('src/app.mjs',defines)).replace(/<\/script/gi,'<\\/script'
 const sdk=await pack('src/sdk.mjs',defines,{globalName:'MIU'});
 write('dist/miu.js',sdk+'\n');
 const html=text('src/index.html')
+  .replace('APP_VERSION',VERSION)
   .replace('APP_HASH',createHash('sha256').update(app).digest('base64'))
   .replace('APP_STYLE',()=>text('src/style.css'))
   .replace('NOTICES_TEXT',()=>('MIU\n'+text('LICENSE')+'\n\n'+credits).replaceAll('&','&amp;').replaceAll('<','&lt;'))
   .replace('APP_SCRIPT',()=>app);
+if(VERSION!==JSON.parse(text('package.json')).version)throw Error('Release version mismatch');
 write('dist/MIU.html',html);
 console.log('MIU.html '+(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB');

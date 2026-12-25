@@ -6,6 +6,8 @@
 
 把常用截图和录屏目录添加到雾喵，新文件就会在本机自动遮码，原件保持不变。也可以直接打开单文件版，拖入图片或视频。
 
+**v0.3.0 新增备份核对**　换电脑或卸载游戏前，确认截图与存档是否完整复制。可在桌面版展开「核对截图与存档备份」，或[下载独立核对页](https://github.com/cangercat/MIU/releases/latest/download/MIU-Check.html)。
+
 **[下载桌面版](#自动遮码--windows-和-macos)**　·　[下载 MIU.html](https://github.com/cangercat/MIU/releases/latest/download/MIU.html)　·　[备用 ZIP](https://github.com/cangercat/MIU/releases/latest/download/MIU.zip)　·　[查看发布说明](https://github.com/cangercat/MIU/releases/latest)　·　[接入文档](docs/integration.md)
 
 **36 秒演示** · [中文字幕](docs/media/MIU-zh.srt)
@@ -18,7 +20,8 @@ https://github.com/user-attachments/assets/0cfb6ea9-6bb9-43d4-884a-9f0b6161778c
 
 | 桌面版 | 下载 |
 | --- | --- |
-| Windows 64 位 | [MIU-Windows-x64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-Windows-x64.zip) |
+| Windows · Intel / AMD | [MIU-Windows-x64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-Windows-x64.zip) |
+| Windows · ARM64 | [MIU-Windows-arm64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-Windows-arm64.zip) |
 | Mac · Apple 芯片 | [MIU-macOS-arm64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-macOS-arm64.zip) |
 | Mac · Intel | [MIU-macOS-x64.zip](https://github.com/cangercat/MIU/releases/latest/download/MIU-macOS-x64.zip) |
 
@@ -37,6 +40,14 @@ https://github.com/user-attachments/assets/0cfb6ea9-6bb9-43d4-884a-9f0b6161778c
 **单文件版**　下载新版 `MIU.html`，打开后勾选「自动遮码并下载副本」。浏览器允许保存本地偏好时会记住选择。拖入文件后自动下载，多张图片会打包为 ZIP，清单按导入顺序标出未导出的项目。此方式需要提供文件，后台监听由桌面版提供。
 
 [实图与自动处理测试](docs/automatic.md) · [接入已有工具及 OBS](docs/integration.md)
+
+## 核对截图与存档备份
+
+1. 先关闭游戏，等备份完成。打开桌面版的核对面板，或用 Chrome / Edge 打开 `MIU-Check.html`。
+2. 分别选择原件和备份文件夹。确认它们是两个不同的目录，再点「开始核对」。
+3. 检查结果中的「未找到副本」「内容不同」和「未能核对」。文件被改名或移动、但字节一致时单列为「其他路径匹配」。存档路径变了，游戏可能找不到它。
+
+按需读取两个目录的子文件夹，用 SHA-256 比较内容，不复制、不删除、不上传，也不添加监听。空文件、单个超过 128 MiB 的文件或读取失败的文件会标为未能核对。遮码副本与原图内容不同。核对结果不能证明文件位于独立磁盘、排除硬链接或保证存档能载入，请保留原件。
 
 ## 手动复核模式
 
@@ -93,9 +104,12 @@ npm run test:ocr
 npm run test:ui
 npm run test:video
 npm run test:desktop
+npm run test:backup
 npm run package
 ```
 
 浏览器测试使用本地 Chrome，可通过 `CHROME_BIN` 指定位置。视频测试还需要 `ffmpeg` 和 `ffprobe`。`npm run release:build` 在本机重新生成演示片、测试包和校验文件，不会推送代码或创建发布。详情见[测试说明](docs/verification.md)。
+
+可查看 [Windows 两种架构](https://github.com/cangercat/MIU/actions/workflows/windows-check.yml) 和 [macOS 两种架构](https://github.com/cangercat/MIU/actions/workflows/macos-check.yml) 的构建和成品回归。接入 .NET 应用可参考 [C# 示例](examples/MiuAction.cs)。
 
 MIU 自有代码使用 [MIT 许可](LICENSE)。第三方组件保留各自许可，构建后见 `dist/THIRD-PARTY.txt`，单文件内也可在「使用说明」查看。重分发时请保留相应声明。

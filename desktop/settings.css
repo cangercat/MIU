@@ -16,4 +16,5 @@ select{font-size:13px;width:51%;max-width:306px;min-height:34px}
 li{margin:9px 0 0;border-top:1px solid #edf0f9;padding-top:9px;font-size:13px}
 li span{flex:1;overflow-wrap:anywhere}li button{padding:4px 9px}input{width:18px;height:18px;accent-color:#304be3;cursor:pointer}
 #alert{position:sticky;bottom:12px;color:white;background:#7b2b16;border-radius:8px;padding:12px}
+#backup summary{cursor:pointer;font-weight:650;font-size:15px}#backup .row{margin-top:12px;flex-wrap:wrap}#backup [data-info]{max-width:100%}#backup span{overflow-wrap:anywhere;min-width:0;font-size:13px}#backup li{display:block;overflow-wrap:anywhere}#backup ul{max-height:210px;overflow:auto}#backup input{flex:none}#backup [data-result]:not(:empty){padding:12px;background:#ebf0ff;color:#1d358e;border-radius:8px}
 @media(max-width:600px){main{padding:12px}section{padding-inline:16px}header{padding-inline:16px}}

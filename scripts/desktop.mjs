@@ -16,6 +16,7 @@ canvas.getContext('2d').drawImage(await loadImage(Buffer.from(icon)),0,0,256,256
 writeFileSync(join(stage,'mark.png'),canvas.toBuffer('image/png'));
 for(const file of ['main.mjs','runner.mjs','watch.mjs','preload.cjs','processor.cjs','processor.html','process.js','settings.html','settings.js','settings.css'])
  copyFileSync('desktop/'+file,join(stage,file));
+copyFileSync('desktop/backup.js',join(stage,'backup.js'));
 for(const file of ['MIU.html','miu.js','THIRD-PARTY.txt'])copyFileSync('dist/'+file,join(stage,file));
 copyFileSync('LICENSE',join(stage,'LICENSE'));
 writeFileSync(join(stage,'package.json'),JSON.stringify({name:'miu-desktop',productName:'MIU',main:'main.mjs',

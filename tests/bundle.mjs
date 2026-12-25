@@ -26,6 +26,7 @@ export async function checkBundle(root){
   const exe=mac?join(bundle,'Contents/MacOS/MIU'):join(root,name,'MIU.exe');
   const resources=mac?join(bundle,'Contents/Resources/app'):join(root,name,'resources/app');
   assert(!existsSync(join(resources,'exercise.mjs')));
+  assert(readFileSync(join(resources,'backup.js')).equals(readFileSync('desktop/backup.js')));
   for(const f of ['MIU.html','miu.js']){
     assert(readFileSync(join(resources,f)).equals(readFileSync(join('dist',f))),f+' differs from build');
   }
@@ -38,6 +39,13 @@ export async function checkBundle(root){
   try{
     const p=await app.firstWindow();
     await p.waitForSelector('#headline:not(:empty)');
+    const targetCPU=await app.evaluate(()=>process.arch);
+    assert.equal(targetCPU,process.arch,'Electron must use the runner architecture');
+    await p.waitForSelector('#backup summary:not(:empty)');
+    await p.locator('#backup summary').click();
+    assert(await p.locator('[data-check]').isDisabled());
+    await p.locator('#backup summary').click();
+    console.log(name,'native Electron',targetCPU,'backup panel initialized');
     const [packaged,release,user]=await app.evaluate(({app})=>[app.isPackaged,app.getVersion(),app.getPath('userData')]);
     assert(packaged,'The archive opened as a development app');
     assert.equal(release,version);
