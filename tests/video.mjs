@@ -131,6 +131,27 @@ try{
  await (await next).saveAs(muted);assert(!probe(muted).some(t=>t.codec_type==='audio'));
  await p.press('body','ArrowRight');assert(await p.isDisabled('#render'));
  await p.click('#remove');assert(await p.isVisible('#home'));
+ if(webm){
+   // A first draw can be empty despite HAVE_ENOUGH_DATA. Keep the natural
+   // import above and reproduce that one transient read separately.
+   await p.evaluate(()=>{
+     const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;
+     window.skippedFirstFrame=false;
+     proto.drawImage=function(source,...args){
+       if(source instanceof HTMLVideoElement){
+         proto.drawImage=draw;
+         window.skippedFirstFrame=true;
+         return;
+       }
+       return draw.call(this,source,...args);
+     };
+   });
+   await p.setInputFiles('#files',file);await wait();
+   assert(await p.evaluate(()=>window.skippedFirstFrame));
+   assert.equal(await p.locator('.box').count(),1,'recover a transparent first video frame');
+   assert(await p.isDisabled('#render'));
+   console.log('Transparent first frame recovered before manual review');
+ }
  assert.deepEqual(errors,[]);
  writeFileSync('.qa/video-'+id+'.json',JSON.stringify({w,h,rate,n,trackMs,ms,maxPixel,info}));
  console.log('cancel, mute, edit invalidation and close OK');

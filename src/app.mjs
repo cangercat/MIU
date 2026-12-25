@@ -635,8 +635,20 @@ function scanFrame(initial){
     if(movie.seeking)await new Promise(resolve=>movie.addEventListener('seeked',resolve,{once:true}));
     if(signal.aborted)return;
     const tmp=canvas(c.w,c.h),g=tmp.getContext('2d');
-    g.drawImage(movie,0,0,c.w,c.h);
-    const pixels=g.getImageData(0,0,c.w,c.h);tmp.width=0;
+    // A decoded video can still return an empty canvas on its first paint.
+    // Only retry a fully transparent frame. Real black pixels are opaque.
+    let pixels;
+    try{
+      for(const delay of [0,32,100]){
+        if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+        if(signal.aborted||current!==c)return;
+        g.drawImage(movie,0,0,c.w,c.h);
+        pixels=g.getImageData(0,0,c.w,c.h);
+        if(pixels.data[3]||pixels.data.some((value,i)=>i%4===3&&value))break;
+        pixels=null;
+      }
+    }finally{tmp.width=0}
+    if(!pixels)throw Error('EMPTY_VIDEO_FRAME');
     const {boxes,truncated}=await scan.scan(pixels,{scope:initial?'corner':'full',transfer:true});
     if(signal.aborted)return;
     const before=c.boxes;

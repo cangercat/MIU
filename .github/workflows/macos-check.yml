@@ -79,8 +79,12 @@ jobs:
             # Homebrew has no Intel macOS bottle. Only synthetic test media uses these binaries.
             tools_dir="$RUNNER_TEMP/miu-media"
             mkdir -p "$tools_dir"
-            gh release download b6.1.1 --repo eugeneware/ffmpeg-static --dir "$tools_dir" \
-              --pattern ffmpeg-darwin-x64.gz --pattern ffprobe-darwin-x64.gz
+            for attempt in 1 2 3; do
+              if gh release download b6.1.1 --repo eugeneware/ffmpeg-static --dir "$tools_dir" --clobber \
+                --pattern ffmpeg-darwin-x64.gz --pattern ffprobe-darwin-x64.gz; then break; fi
+              if [[ "$attempt" == 3 ]]; then exit 1; fi
+              sleep 5
+            done
             (
               cd "$tools_dir"
               echo '929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106  ffmpeg-darwin-x64.gz' | shasum -a 256 -c -
