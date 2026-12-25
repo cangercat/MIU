@@ -105,12 +105,13 @@ jobs:
           version=$(node -p "require('./node_modules/playwright-core/browsers.json').browsers.find(x=>x.name==='chromium').browserVersion")
           cpu=mac-x64
           if [[ "$(uname -m)" == arm64 ]]; then cpu=mac-arm64; fi
-          curl --fail --location --retry 3 "https://storage.googleapis.com/chrome-for-testing-public/$version/$cpu/chrome-$cpu.zip" -o "$RUNNER_TEMP/cft.zip"
+          curl --fail --location --retry 3 "https://storage.googleapis.com/chrome-for-testing-public/$version/$cpu/chrome-headless-shell-$cpu.zip" -o "$RUNNER_TEMP/cft.zip"
           ditto -x -k "$RUNNER_TEMP/cft.zip" "$RUNNER_TEMP/miu-chrome"
-          browser="$RUNNER_TEMP/miu-chrome/chrome-$cpu/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+          browser="$RUNNER_TEMP/miu-chrome/chrome-headless-shell-$cpu/chrome-headless-shell"
           "$browser" --version | grep -F "$version"
           echo "CHROME_BIN=$browser" >> "$GITHUB_ENV"
       - name: Chrome image tests
+        timeout-minutes: 4
         if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: node tests/ui.mjs chromium
       - name: Background folder, screenshot, scene cut and automatic export
@@ -139,15 +140,19 @@ jobs:
           compression-level: 0
           retention-days: 7
       - name: Chrome H.264 cut and tracking · 150 frames
+        timeout-minutes: 5
         if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: MIU_TEST_WIDTH=1920 MIU_TEST_SCENE=cut node tests/video.mjs
       - name: Chrome H.264 at 60 fps · 300 frames
+        timeout-minutes: 5
         if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: MIU_TEST_WIDTH=1920 MIU_TEST_RATE=60 node tests/video.mjs
       - name: Chrome WebM VP9 · 150 frames
+        timeout-minutes: 4
         if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: MIU_TEST_FORMAT=webm node tests/video.mjs
       - name: Chrome MOV handoff and export · 900 frames
+        timeout-minutes: 5
         if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: node tests/stream.mjs
       - name: Print measurements
