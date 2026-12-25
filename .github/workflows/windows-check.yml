@@ -32,6 +32,21 @@ jobs:
           node -e "console.log(process.version,process.arch);if(process.arch!=='${{ matrix.cpu }}'||process.platform!=='win32')process.exit(1)"
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           npm ci --include=optional --no-fund --no-audit
+      - name: Supply missing ICU data for the native ARM64 test canvas
+        if: matrix.cpu == 'arm64'
+        run: |
+          # The ARM64 package omits Skia's platform-independent Unicode tables.
+          # Take just the data file from the same locked release, never the x64 binding.
+          $dest = 'node_modules/@napi-rs/canvas-win32-arm64-msvc'
+          if (!(Test-Path "$dest/icudtl.dat")) {
+            $dep = (Get-Content package-lock.json -Raw | ConvertFrom-Json).packages.'node_modules/@napi-rs/canvas-win32-x64-msvc'
+            $archive = Join-Path $env:RUNNER_TEMP 'canvas-data.tgz'
+            Invoke-WebRequest -Uri $dep.resolved -OutFile $archive
+            $digest = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes($archive)))
+            if ("sha512-$digest" -cne $dep.integrity) {throw 'Canvas archive integrity mismatch'}
+            tar -xzf $archive -C $dest --strip-components 1 package/icudtl.dat
+            if ($LASTEXITCODE -or (Get-FileHash "$dest/icudtl.dat").Hash -ne '9AE98C06CBB0EA43C5CD6B5725310C008C65E46072421A1118CB88E1DE9A8B92') {throw 'Invalid ICU data'}
+          }
       - name: Build offline pages, integration bundle and source ZIP
         run: npm run package
       - name: Test the image pipeline and file watcher
