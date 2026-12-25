@@ -37,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: 3db9a386ec6b5f0a77407b79fd076b93940508dc
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -98,6 +99,17 @@ jobs:
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
           ffmpeg -version
           ffprobe -version
+      - name: Match macOS 26 Chrome for Testing to the locked Playwright build
+        if: ${{ !cancelled() && inputs.macos == '26' && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
+        run: |
+          version=$(node -p "require('./node_modules/playwright-core/browsers.json').browsers.find(x=>x.name==='chromium').browserVersion")
+          cpu=mac-x64
+          if [[ "$(uname -m)" == arm64 ]]; then cpu=mac-arm64; fi
+          curl --fail --location --retry 3 "https://storage.googleapis.com/chrome-for-testing-public/$version/$cpu/chrome-$cpu.zip" -o "$RUNNER_TEMP/cft.zip"
+          ditto -x -k "$RUNNER_TEMP/cft.zip" "$RUNNER_TEMP/miu-chrome"
+          browser="$RUNNER_TEMP/miu-chrome/chrome-$cpu/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+          "$browser" --version | grep -F "$version"
+          echo "CHROME_BIN=$browser" >> "$GITHUB_ENV"
       - name: Chrome image tests
         if: ${{ !cancelled() && inputs.suite != 'desktop' && steps.tools.outcome == 'success' }}
         run: node tests/ui.mjs chromium
