@@ -14,6 +14,13 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 const img={data:new Uint8ClampedArray(8*4*4).fill(69),width:8,height:4};
 const b={x:2,y:1,width:2,height:2};
+test('VP9 keeps a full guard band, clips odd frame edges and respects target timing',async()=>{
+  const {vp9Boxes,frameBoxes}=await import('../src/motion.mjs');
+  const tracks=[{x:25,y:27,width:23,height:14},{x:84,y:42,width:16,height:12,startAt:1}];
+  assert.deepEqual(vp9Boxes(tracks,0,101,55),[{x:16,y:16,width:40,height:39}]);
+  assert.deepEqual(vp9Boxes(tracks,1,101,55)[1],{x:72,y:32,width:29,height:23});
+  assert.deepEqual(frameBoxes(tracks,0,101,55),[{x:22,y:24,width:29,height:20}]);
+});
 test('a missed OCR read keeps a reviewable HUD mask in batch and quick scans',async()=>{
   // Reproduce the empty recognition result seen in Apple silicon WebKit.
   const scanner=await createScanner(async()=>({

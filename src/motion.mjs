@@ -30,6 +30,16 @@ export function frameBoxes(tracks,time,width,height,pad=3){
     return clip({x:b.x-pad,y:b.y-pad,width:b.width+2*pad,height:b.height+2*pad},width,height);
   });
 }
+// Keep a black guard band around the target after lossy VP9 block filtering.
+// Round outward only. Edge blocks may be partial when the dimensions are odd.
+export function vp9Boxes(tracks,time,width,height){
+  return frameBoxes(tracks,time,width,height,8).map(b=>{
+    const x=Math.floor(b.x/8)*8,y=Math.floor(b.y/8)*8;
+    const right=Math.min(width,Math.ceil((b.x+b.width)/8)*8);
+    const bottom=Math.min(height,Math.ceil((b.y+b.height)/8)*8);
+    return {x,y,width:right-x,height:bottom-y};
+  });
+}
 // Fixed-size luminance template with a two-stage local search. The reference
 // never changes, so a bad frame cannot train the tracker on a different object.
 export function tracker(frame,region){

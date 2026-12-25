@@ -1,6 +1,6 @@
 import {Input,BlobSource,Output,StreamTarget,Conversion,WebMOutputFormat,Mp4OutputFormat,VideoSampleSink,ALL_FORMATS,QUALITY_HIGH} from 'mediabunny';
 import {blobWriter} from './chunks.mjs';
-import {frameBoxes,tracker,rect,at,place} from './motion.mjs';
+import {frameBoxes,vp9Boxes,tracker,rect,at,place} from './motion.mjs';
 import {canvas,paint} from './images.mjs';
 export const isVideo=f=>/^video\//.test(f.type)||/\.(mov|webm|mp4|m4v)$/i.test(f.name);
 const inputFor=file=>new Input({source:new BlobSource(file),formats:ALL_FORMATS});
@@ -64,7 +64,7 @@ export async function exportVideo(item,mute,signal,progress){
             process(frame){
               if(signal.aborted)throw Error('CANCELLED');
               frame.draw(g,0,0,item.w,item.h);
-              const boxes=frameBoxes(item.boxes,Math.max(0,frame.timestamp),item.w,item.h);
+              const boxes=(mp4?frameBoxes:vp9Boxes)(item.boxes,Math.max(0,frame.timestamp),item.w,item.h);
               if(boxes.length)paint(g,boxes);
               frames++;
               return c;
