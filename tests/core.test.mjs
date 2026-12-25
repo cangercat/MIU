@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {redact,corner,clip,candidates,mergeDetections,normalizeFilename} from '../src/core.mjs';
 import {at,place,tracker,frameBoxes} from '../src/motion.mjs';
 import {createScanner} from '../src/engine.mjs';
+import {reviewCorners} from '../src/review.mjs';
 import {inspect} from '../src/formats.mjs';
 import {blobWriter} from '../src/chunks.mjs';
 import {createCanvas,loadImage} from '@napi-rs/canvas';
@@ -46,6 +47,23 @@ test('a missed OCR read keeps a reviewable HUD mask in batch and quick scans',as
     assert.deepEqual(scanner.scan(g.getImageData(0,0,w,h),{scope:'corner'}).boxes,[]);
     assert.equal(scanner.scan(g.getImageData(0,0,w,h),{scope:'full'}).boxes.length,1);
   }finally{scanner.close()}
+});
+test('the editor recovers a visible UID row after an empty worker result',async()=>{
+  const w=1280,h=720,canvas=createCanvas(w,h),ctx=canvas.getContext('2d');
+  const fixture=await loadImage(readFileSync(new URL('./fixtures/batch.png',import.meta.url)));
+  ctx.fillStyle='#285478';ctx.fillRect(0,0,w,h);
+  assert.deepEqual(reviewCorners(canvas),[]);
+  ctx.drawImage(fixture,0,0);
+  for(const quick of [false,true]){
+    const boxes=reviewCorners(canvas,quick);
+    assert.equal(boxes.length,1);
+    const b=boxes[0];
+    assert.equal(b.kind,'partial');
+    assert(b.x<=1081&&b.y<=685&&b.x+b.width>=1226&&b.y+b.height>=700);
+  }
+  ctx.fillRect(0,0,w,h);ctx.drawImage(fixture,-1060,0);
+  assert.deepEqual(reviewCorners(canvas,true),[]);
+  assert.equal(reviewCorners(canvas).length,1);
 });
 test('outward rounding clips only to visible pixels',()=>{
   assert.deepEqual(clip({x:-.5,y:1.4,width:2.6,height:1.1},8,4),{x:0,y:1,width:3,height:2});

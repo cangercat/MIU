@@ -1,4 +1,5 @@
 import {createClient} from './browser.mjs';
+import {reviewCorners} from './review.mjs';
 import {MAX_BOXES,normalizeFilename,corner} from './core.mjs';
 import {FILE_LIMIT,inspect} from './formats.mjs';
 import {canvas,decode,png,flatten,download} from './images.mjs';
@@ -141,7 +142,7 @@ async function select(item){
     const c=await decode(item.file);
     if(token!==focusToken){c.width=0;return}
     item.w=picture.width=c.width;item.h=picture.height=c.height;
-    picture.getContext('2d').drawImage(c,0,0);c.width=0;
+    picture.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0);c.width=0;
     item.error=false;loaded=item;
     show('board',true);setTool('draw');changeZoom(1);
   }catch{if(token===focusToken){item.error=true;message('formatError')}}
@@ -162,10 +163,16 @@ async function processQueue(){
         c.w=img.width;c.h=img.height;
         thumb(c,img);
         const pixels=img.getContext('2d').getImageData(0,0,c.w,c.h);
-        if(img!==$('picture'))img.width=0;
         const result=await scan.scan(pixels,{scope:c.quick?'corner':'full',transfer:true});
         if(!items.includes(c))continue;
-        c.boxes=result.boxes;c.truncated=result.truncated;c.state='found';
+        c.boxes=result.boxes;
+        if(!c.boxes.length){
+          // Selection can change while the worker is running.
+          if(img===$('picture')&&c!==loaded)img=await decode(c.file);
+          if(!items.includes(c))continue;
+          c.boxes=reviewCorners(img,c.quick);
+        }
+        c.truncated=result.truncated;c.state='found';
       }catch{c.state='failed';if(!img)c.error=true}
       finally{
         if(img&&img!==$('picture'))img.width=0;
