@@ -39,7 +39,7 @@ jobs:
           # Take just the data file from the same locked release, never the x64 binding.
           $dest = 'node_modules/@napi-rs/canvas-win32-arm64-msvc'
           if (!(Test-Path "$dest/icudtl.dat")) {
-            $dep = (Get-Content package-lock.json -Raw | ConvertFrom-Json).packages.'node_modules/@napi-rs/canvas-win32-x64-msvc'
+            $dep = (Get-Content package-lock.json -Raw | ConvertFrom-Json -AsHashtable).packages.'node_modules/@napi-rs/canvas-win32-x64-msvc'
             $archive = Join-Path $env:RUNNER_TEMP 'canvas-data.tgz'
             Invoke-WebRequest -Uri $dep.resolved -OutFile $archive
             $digest = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes($archive)))
