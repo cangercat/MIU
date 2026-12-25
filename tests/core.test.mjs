@@ -4,6 +4,7 @@ import {redact,corner,clip,candidates,mergeDetections,normalizeFilename} from '.
 import {at,place,tracker,frameBoxes} from '../src/motion.mjs';
 import {createScanner} from '../src/engine.mjs';
 import {reviewCorners} from '../src/review.mjs';
+import {hudBands} from '../src/locate.mjs';
 import {inspect} from '../src/formats.mjs';
 import {blobWriter} from '../src/chunks.mjs';
 import {createCanvas,loadImage} from '@napi-rs/canvas';
@@ -64,6 +65,24 @@ test('the editor recovers a visible UID row after an empty worker result',async(
   ctx.fillRect(0,0,w,h);ctx.drawImage(fixture,-1060,0);
   assert.deepEqual(reviewCorners(canvas,true),[]);
   assert.equal(reviewCorners(canvas).length,1);
+});
+test('a right-side watermark cannot suppress a left UID or an inset phone layout',()=>{
+  const w=1600,h=900,ctx=createCanvas(w,h).getContext('2d');
+  function example(start,rightY){
+    ctx.fillStyle='#20466c';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#eee';
+    // Narrow white strokes simulate the row of text, without a game image.
+    for(let x=start;x<start+101;x+=6)ctx.fillRect(x,871,2,13);
+    for(let x=1405;x<1555;x+=5)ctx.fillRect(x,rightY,2,13);
+    return hudBands(ctx.getImageData(0,0,w,h));
+  }
+  for(const start of [31,134]){
+    const boxes=example(start,859);
+    assert(boxes.some(b=>b.x<=start&&b.x+b.width>=start+101&&b.y<=871&&b.y+b.height>=884));
+    assert(boxes.some(b=>b.x>1200));
+  }
+  // A strong bottom-aligned number remains distinguishable from the chat prompt.
+  assert.equal(example(31,882).length,1);
 });
 test('outward rounding clips only to visible pixels',()=>{
   assert.deepEqual(clip({x:-.5,y:1.4,width:2.6,height:1.1},8,4),{x:0,y:1,width:3,height:2});

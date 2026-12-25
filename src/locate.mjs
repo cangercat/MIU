@@ -74,11 +74,11 @@ export function lineFinder(){
 export function hudBands({width:w,height:h,data}){
   const boxes=[];
   for(const side of ['left','right','inset']){
-    if(side==='inset'&&boxes.length)break;
+    if(side==='inset'&&boxes.some(b=>b.x<w/2))break;
     const left=side!=='right',inset=side==='inset';
     const start=Math.floor(w*(inset?.074:left?.018:.875)),end=Math.ceil(w*(inset?.148:left?.103:.977));
     const n=end-start,offset=Math.max(1,Math.round(h/580));
-    let count=0,peak=0;
+    let count=0,peak=0,peakY=0;
     for(let y=Math.max(0,Math.round(h*(left?.93:.952)));y<h;y++){
       let edges=0,bands=0;
       for(let x=start;x<end;x++){
@@ -91,15 +91,21 @@ export function hudBands({width:w,height:h,data}){
       }
       let spread=0;
       while(bands){spread++;bands&=bands-1}
-      if(edges>=Math.max(7,n*.06)&&spread>=5){count++;peak=Math.max(peak,edges)}
+      if(edges>=Math.max(7,n*.06)&&spread>=5){
+        count++;
+        if(edges>peak){peak=edges;peakY=y}
+      }
     }
     if(count>=Math.max(3,h*.0033)&&peak>n*.08){
-      boxes.push({...clip({x:inset?w*.052:left?0:w*.846,y:h*(left?.923:.943),width:w*(left?.16:.154),height:h*(left?.077:.057)},w,h),kind:'hud',score:peak/n});
+      boxes.push({...clip({x:inset?w*.052:left?0:w*.846,y:h*(left?.923:.943),width:w*(left?.16:.154),height:h*(left?.077:.057)},w,h),kind:'hud',score:peak/n,peakY});
     }
   }
-  // Genshin's chat hint often looks like digits on the opposite side.
-  if(boxes.length===2&&boxes[1].score>.31&&boxes[1].score>boxes[0].score*.9)boxes.shift();
-  return boxes.map(({score,...box})=>box);
+  // Only a strong, bottom-aligned HUD should suppress a possible chat hint.
+  // A guide watermark sits higher and may coexist with a real left-side UID.
+  const right=boxes.find(b=>b.x>w/2),left=boxes.find(b=>b.x<w/2);
+  if(left&&right&&right.peakY>=h*.972&&right.score>.31&&right.score>left.score*.9)
+    boxes.splice(boxes.indexOf(left),1);
+  return boxes.map(({score,peakY,...box})=>box);
 }
 
 export function expandHud(image,lines,boxes){
