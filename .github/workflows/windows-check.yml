@@ -49,6 +49,14 @@ jobs:
           }
       - name: Build offline pages, integration bundle and source ZIP
         run: npm run package
+      - name: Install native Electron
+        run: node node_modules/electron/install.js
+      - name: Capture a synthetic game window with the native API
+        if: matrix.cpu == 'x64'
+        run: |
+          node scripts/desktop.mjs
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          node tests/window-capture.mjs
       - name: Test the image pipeline and file watcher
         run: npm test
       - name: Test detection
@@ -76,8 +84,6 @@ jobs:
           $dir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
       - name: Offline browser editor
         run: npm run test:ui
-      - name: Install native Electron
-        run: node node_modules/electron/install.js
       - name: Backup comparison and folder selection
         run: npm run test:backup
       - name: Offline screenshot handoff and preview
@@ -87,9 +93,6 @@ jobs:
           node tests/preview-browser.mjs
       - name: Desktop screenshot and motion checks
         run: node tests/desktop.mjs
-      - name: Capture a synthetic game window with the native API
-        if: matrix.cpu == 'x64'
-        run: node tests/window-capture.mjs
       - name: Check cut and export a known clip
         env:
           MIU_TEST_WIDTH: '1920'

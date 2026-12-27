@@ -15,7 +15,7 @@ const {createCanvas,loadImage}=await import('@napi-rs/canvas');
 const title='MIU-fixture-'+randomUUID();
 const area={x:222,y:138,width:196,height:124};
 const childEnv={...env,MIU_TEST_WINDOW:title};
-for(const k of Object.keys(childEnv))if(/^(ELECTRON_RUN_AS_NODE|NODE_OPTIONS)$/i.test(k))delete childEnv[k];
+for(const k of Object.keys(childEnv))if(/^(ELECTRON_RUN_AS_NODE|NODE_OPTIONS|MIU_FIXTURE_OWNER)$/i.test(k))delete childEnv[k];
 const child=spawn(createRequire(import.meta.url)('electron'),[resolve('tests/window-fixture.mjs')],{
   env:childEnv,stdio:['pipe','pipe','inherit'],windowsHide:true
 });
@@ -58,7 +58,8 @@ async function capture(label,expected,name=title){
   assert.ok(Number.isSafeInteger(r.length)&&r.length>24&&r.length<4*1024*1024);
   const bytes=await read(r.length);
   assert.equal(bytes.readUInt32BE(0),0x89504e47);
-  assert.ok(Math.abs(r.width-640)<=16&&Math.abs(r.height-400)<=16,'Expected the fixture, never a full screen');
+  // Capturers may include the normal Windows title bar and resize borders.
+  assert.ok(r.width>=632&&r.width<=664&&r.height>=392&&r.height<=464,'Expected the fixture, never a full screen');
   const image=await loadImage(bytes);
   assert.equal(image.width,r.width);assert.equal(image.height,r.height);
   const ctx=createCanvas(r.width,r.height).getContext('2d');
