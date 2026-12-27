@@ -127,6 +127,15 @@ async function exercise(){
     return {response:prompts===1?1:0};
   };
   const local=session.fromPartition('miu'),install=local.setDisplayMediaRequestHandler.bind(local);
+  // Log only permission decisions from this isolated fixture. Never log URLs.
+  const request=local.setPermissionRequestHandler.bind(local);
+  Object.defineProperty(local,'setPermissionRequestHandler',{value:handler=>{
+    request((wc,p,cb,d)=>handler(wc,p,allow=>{
+      if(allow&&(p!=='display-capture'||prompts!==2||!exact(current)))stop('unexpected capture permission');
+      if(p==='display-capture')writeSync(2,'MIU fixture display permission: '+Boolean(allow)+'\n');
+      cb(allow);
+    },d));
+  }});
   const restrictedHandler=handler=>{
     if(installed||typeof handler!=='function')stop('unexpected handler installation');
     installed=true;
@@ -134,6 +143,7 @@ async function exercise(){
       if(prompts!==2||!req.videoRequested||req.audioRequested||streams?.audio||
          streams?.video!==current||!exact(current)||grants>=2)stop('rejected non-fixture or unauthorized media grant');
       grants++;
+      writeSync(2,'MIU fixture source grant '+grants+'\n');
       reply(streams);
     }));
   };

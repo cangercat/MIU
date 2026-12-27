@@ -1,11 +1,16 @@
 import {BrowserWindow,ipcMain,session} from 'electron';
 import {open} from 'node:fs/promises';
 import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 
-export function localWindow(root,preload,options={}){
+export function localWindow(root,preload,options={},canDisplay=()=>false){
   const local=session.fromPartition('miu');
-  local.setPermissionRequestHandler((_c,_p,cb)=>cb(false));
-  local.setPermissionCheckHandler(()=>false);
+  // getDisplayMedia has a separate permission gate before Electron asks for
+  // the actual source. All tray, editor, camera and audio requests stay off.
+  const allowed=(wc,permission,details)=>permission==='display-capture'&&
+    details?.isMainFrame!==false&&canDisplay(wc,details?.requestingUrl);
+  local.setPermissionRequestHandler((wc,p,cb,d)=>cb(allowed(wc,p,d)));
+  local.setPermissionCheckHandler((wc,p,_origin,d)=>allowed(wc,p,d));
   local.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*']},(_d,cb)=>cb({cancel:true}));
   const win=new BrowserWindow({show:false,...options,webPreferences:{
     sandbox:true,contextIsolation:true,nodeIntegration:false,webviewTag:false,session:local,
@@ -17,6 +22,9 @@ export function localWindow(root,preload,options={}){
 }
 export function processor(root,progress){
   let worker,task,idle,heartbeat;
+  const pageURL=pathToFileURL(join(root,'processor.html')).href;
+  const canDisplay=(wc,url)=>Boolean(task?.api?.op==='capture'&&worker&&!worker.isDestroyed()&&
+    wc===worker.webContents&&wc.mainFrame.url===pageURL&&(!url||url===pageURL));
   const close=()=>{if(worker&&!worker.isDestroyed())worker.destroy();worker=null};
   const touch=()=>{clearTimeout(heartbeat);heartbeat=setTimeout(close,180000)};
   const allowed=e=>worker&&!worker.isDestroyed()&&e.sender===worker.webContents&&e.senderFrame===worker.webContents.mainFrame&&task;
@@ -39,7 +47,7 @@ export function processor(root,progress){
   return async(entry,{profile,mute},signal)=>{
     clearTimeout(idle);
     if(!worker||worker.isDestroyed()){
-      worker=localWindow(root,'processor.cjs');
+      worker=localWindow(root,'processor.cjs',{},canDisplay);
       await worker.loadFile(join(root,'processor.html'));
     }
     const page=worker.webContents;

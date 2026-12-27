@@ -1,5 +1,6 @@
 import {app,desktopCapturer,dialog,session,systemPreferences} from 'electron';
-import {basename} from 'node:path';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {processor} from './runner.mjs';
 import {serve,OUTPUT} from './wire.mjs';
 
@@ -29,13 +30,14 @@ async function confirmWindow(source){
 export async function startBridge(root){
   const run=processor(root,()=>{});
   const local=session.fromPartition(policy);
+  const pageURL=pathToFileURL(join(root,'processor.html')).href;
   let approved=null,grant=null;
   local.setDisplayMediaRequestHandler(async(req,reply)=>{
     const allowed=grant;
     grant=null;
     try{
       if(allowed&&req.videoRequested&&!req.audioRequested&&req.frame&&req.frame===req.frame.top&&
-         req.frame.url.startsWith('file:')&&basename(new URL(req.frame.url).pathname)==='processor.html'){
+         req.frame.url===pageURL){
         const current=await resolveWindow(allowed.name);
         if(current.id===allowed.id&&approved===allowed)return reply({video:current});
       }
