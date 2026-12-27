@@ -71,7 +71,7 @@ export function lineFinder(){
 
 // Faint outlined HUD glyphs often split or join the scene. Look for a
 // repeated row of short, neutral strokes in the two lower HUD zones.
-export function hudBands({width:w,height:h,data}){
+export function hudBands({width:w,height:h,data},rowOffset=0){
   const boxes=[];
   for(const side of ['left','right','inset']){
     if(side==='inset'&&boxes.some(b=>b.x<w/2))break;
@@ -82,7 +82,7 @@ export function hudBands({width:w,height:h,data}){
     for(let y=Math.max(0,Math.round(h*(left?.93:.952)));y<h;y++){
       let edges=0,bands=0;
       for(let x=start;x<end;x++){
-        const p=(y*w+x)*4;
+        const p=((y-rowOffset)*w+x)*4;
         if(data[p+3]<170||data[p+1]<(left?36:135)||Math.max(data[p],data[p+2])-data[p+1]>35||
           Math.abs(data[p]-data[p+2])>45)continue;
         const d=offset*4,lum=data[p+1];

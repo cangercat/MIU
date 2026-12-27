@@ -1,4 +1,4 @@
-import {lineFinder} from './locate.mjs';
+import {lineFinder,hudBands} from './locate.mjs';
 import {clip} from './core.mjs';
 
 // In the interactive editor only, re-read the two small corners from the
@@ -19,5 +19,13 @@ export function reviewCorners(canvas,quick=false){
     boxes.push({...clip({x:x+row.x-pad,y:top+row.y-pad,
       width:row.width+2*pad,height:row.height+2*pad},w,h),kind:'partial'});
   }
-  return boxes;
+  if(boxes.length)return boxes;
+  // A fresh, full-width strip avoids another full canvas allocation and
+  // catches faint or joined glyphs missed by connected components.
+  const offset=Math.floor(h*.92);
+  const {data}=ctx.getImageData(0,offset,w,h-offset);
+  const pad=Math.ceil(.01*h);
+  return hudBands({width:w,height:h,data},offset)
+    .filter(b=>!quick||b.x>=w/2)
+    .map(b=>({...clip({x:b.x-pad,y:b.y-pad,width:b.width+2*pad,height:b.height+2*pad},w,h),kind:'partial'}));
 }

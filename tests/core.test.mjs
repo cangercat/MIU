@@ -73,6 +73,27 @@ test('the editor recovers a visible UID row after an empty worker result',async(
   assert.deepEqual(reviewCorners(canvas,true),[]);
   assert.equal(reviewCorners(canvas).length,1);
 });
+test('a fresh HUD strip recovers a delayed batch read without approving it',async()=>{
+  const width=1280,height=720,g=createCanvas(width,height).getContext('2d');
+  const example=await loadImage(readFileSync(new URL('./fixtures/batch.png',import.meta.url)));
+  const pending={width,height,getContext:()=>({getImageData(x,y,w,h){
+    if(w<width)return {width:w,height:h,data:new Uint8ClampedArray(w*h*4)};
+    assert(y>=height*.9&&h<=height*.1);
+    return g.getImageData(x,y,w,h);
+  }})};
+  assert.deepEqual(reviewCorners(pending),[]);
+  g.drawImage(example,0,0);
+  for(const quick of [false,true]){
+    const boxes=reviewCorners(pending,quick);
+    assert.equal(boxes.length,1);
+    const [b]=boxes;
+    assert.equal(b.kind,'partial');
+    assert(b.x<=1081&&b.y<=685&&b.x+b.width>=1226&&b.y+b.height>=700);
+  }
+  g.clearRect(0,0,width,height);g.drawImage(example,-1060,0);
+  assert.deepEqual(reviewCorners(pending,true),[]);
+  assert.equal(reviewCorners(pending).length,1);
+});
 test('a right-side watermark cannot suppress a left UID or an inset phone layout',()=>{
   const w=1600,h=900,ctx=createCanvas(w,h).getContext('2d');
   function example(start,rightY){

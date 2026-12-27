@@ -167,6 +167,14 @@ async function processQueue(){
         if(!items.includes(c))continue;
         c.boxes=result.boxes;
         if(!c.boxes.length){
+          // Give a newly drawn bitmap a paint opportunity before reading it
+          // again. A background tab must still be able to finish its queue.
+          await new Promise(done=>{
+            const timer=setTimeout(finish,70);
+            const frame=requestAnimationFrame(finish);
+            function finish(){clearTimeout(timer);cancelAnimationFrame(frame);done()}
+          });
+          if(!items.includes(c))continue;
           // Selection can change while the worker is running.
           if(img===$('picture')&&c!==loaded)img=await decode(c.file);
           if(!items.includes(c))continue;
