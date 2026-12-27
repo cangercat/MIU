@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-APP_HASH' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob:; media-src blob:; worker-src blob:; child-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIU</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.56 system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI",sans-serif;color:#19223a;background:#f3f5fa;--ink:#16224b;--hint:#506086;--blue:#304be3;--rule:#d8dfef;scrollbar-color:#afbfde transparent}
+body{margin:0}
+header{background:white;border-bottom:1px solid var(--rule)}
+.bar,main{width:min(1140px,94vw);margin:auto}
+.bar,.brand,.actions,.capline,.source,.setting,.row{display:flex;align-items:center;gap:12px}
+.bar{height:72px;gap:20px}
+.brand{font-weight:750;font-size:19px;letter-spacing:-.02em;gap:10px}
+.grow{flex:1}
+#local{font-size:13px;color:var(--hint);display:flex;align-items:center;gap:7px}
+h1{font-size:clamp(25px,2.6vw,34px);line-height:1.2;letter-spacing:-.03em;margin:0 0 11px}
+main{padding:clamp(26px,6vh,65px) 0 35px}
+p{margin:0;color:var(--hint)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,31%);align-items:stretch;margin-top:28px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 8px 32px #1b3d7e0a;border:1px solid #dde4f2}
+.preview{min-width:0;background:#111c38;color:white;display:flex;flex-direction:column;justify-content:space-between;padding:0 20px}
+.capline{min-height:54px;justify-content:space-between;font-size:13px;font-weight:550;color:#f5f8ff}
+#metric{color:#bfcef7;font-size:12px;font-variant-numeric:tabular-nums}
+.frame{position:relative;display:grid;place-items:center;background:#0a1225;aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:8px}
+canvas,img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#empty{color:#cedaff;max-width:33ch;text-align:center;padding:16px}
+[hidden]{display:none!important}
+.actions{min-height:76px;justify-content:space-between}
+.actions p{color:#d1daf0;font-size:13px;max-width:48ch;padding:10px 0}
+.actions p[data-error]{color:#ffd4b2}
+.controls{display:flex;flex-direction:column;padding:28px 25px;min-width:0}
+button,select{background:#fff;color:var(--ink);border:1px solid #bdc9e4;border-radius:9px;font:inherit;font-weight:560;padding:9px 15px;cursor:pointer;line-height:1.4;min-height:42px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:not(:disabled):hover,select:not(:disabled):hover{background:#f1f4ff;border-color:#7189ee;color:#1836bc}
+button:disabled,select:disabled{cursor:default;color:#67718b;background:#edf0f8;border-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #799dff;outline-offset:3px}
+#language{font-size:13px;min-height:36px;padding:6px 12px}
+#copy{flex-shrink:0}
+#copy:disabled{color:#bfcbe7;background:#253453}
+#pick,#shot,select{width:100%}
+#pick{margin-top:14px}
+#shot{background:var(--blue);color:white;border-color:transparent;min-height:47px;font-size:16px;margin-top:22px}
+#shot:hover:not(:disabled){background:#2039cc}
+#shot:disabled{color:#536485;background:#e0e7f4}
+label,select{display:block}
+label,.source{font-weight:650}
+#labelHint{font-size:13px;margin:7px 0 0;line-height:1.6}
+.source{justify-content:space-between}
+#stop{border:0;font-size:13px;padding:4px 0;color:#bc3636;min-height:30px}
+.setting{border-top:1px solid #e0e5f0;padding-top:22px;margin-top:23px;justify-content:space-between}
+input{accent-color:var(--blue);width:20px;height:20px;margin:0;flex-shrink:0;cursor:pointer}
+#guard{margin-top:18px;font-size:13px;color:var(--hint);font-weight:500}
+select{margin-top:6px;font-size:14px}
+footer{margin-top:21px;font-size:13px;color:var(--hint);display:flex;align-items:baseline;gap:14px;justify-content:space-between}
+footer small{white-space:nowrap;font-size:12px}
+::selection{background:#c6d5ff;color:#101e41}
+@media(max-width:860px){
+ .workspace{grid-template-columns:1fr;margin-top:18px}
+ .controls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;padding:19px}
+ .controls .setting{margin:0;padding:0;border:0}
+ #guard{margin-top:10px}
+ .preview{padding:0 14px}
+ main{max-width:690px}
+ .bar{height:62px}
+ .actions{min-height:63px}
+ .capline{min-height:44px}
+}
+@media(max-width:570px){
+ .bar,main{width:calc(100% - 28px)}
+ .bar{gap:10px}
+ .brand{font-size:17px}
+ .brand svg{width:32px}
+ #local{font-size:12px}
+ #local svg{display:none}
+ .actions{gap:8px}
+ .actions p{font-size:12px}
+ button{font-size:14px;padding:8px 11px}
+ .controls{display:flex;padding:17px}
+ .controls .setting{margin-top:18px;padding-top:17px;border-top:1px solid #e0e5f0}
+ #shot{margin-top:16px}
+ .workspace{border-radius:14px}
+ .preview{padding:0 12px}
+ .capline{font-size:12px}
+ #metric{font-size:11px}
+ footer{display:block}
+ footer small{display:block;margin-top:8px}
+ #intro{font-size:14px}
+}
+</style></head>
+<body>
+<header><div class="bar"><div class="brand">MIU_ICON<span id="brand"></span></div><div class="grow"></div>
+<span id="local"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg><span id="private"></span></span>
+<button id="language"></button></div></header>
+<main>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="workspace">
+<section class="preview" aria-labelledby="stage">
+<div class="capline"><span id="stage"></span><span id="metric"></span></div>
+<div class="frame"><canvas id="sample" width="1600" height="900"></canvas><img id="result" hidden alt=""><span id="empty" hidden></span></div>
+<div class="actions"><p id="status" role="status"></p><button disabled id="copy"></button></div>
+</section>
+<section class="controls" aria-labelledby="source">
+<div><div class="source"><span id="source"></span><button id="stop" hidden></button></div>
+<button id="pick"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="M8 22h8M12 18v4"/></svg><span id="pickLabel"></span></button></div>
+<div><label class="setting"><span id="auto"></span><input id="mask" type="checkbox" checked></label>
+<p id="labelHint"></p><label id="guard" for="profile"></label><select id="profile"><option value="auto"></option><option value="left"></option><option value="right"></option><option value="both"></option></select></div>
+<div class="grow"></div>
+<button id="shot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg><span id="run"></span></button>
+</section></div>
+<footer><span id="foot"></span><small>MIU APP_VERSION</small></footer>
+<details style="font-size:12px;margin-top:16px;color:var(--hint)"><summary id="license"></summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">NOTICES_TEXT</pre></details>
+</main>
+<script>APP_SCRIPT</script>
+</body></html>

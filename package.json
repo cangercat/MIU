@@ -1,6 +1,6 @@
 {
   "name": "miu-redact",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "MIU - My Invisible UID. Offline screenshot and video redaction.",
   "type": "module",
   "private": true,
@@ -9,10 +9,11 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs && node scripts/backup-page.mjs",
-    "test": "node --test tests/core.test.mjs tests/watch.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/watch.test.mjs tests/preview.test.mjs",
     "desktop": "npm run build && node scripts/desktop.mjs && electron dist/desktop",
     "desktop:package": "npm run build && node scripts/desktop.mjs --package",
     "test:desktop": "node scripts/desktop.mjs && node tests/desktop.mjs",
+    "test:api": "node scripts/desktop.mjs && node tests/screenshot.mjs",
     "test:backup": "node scripts/backup-page.mjs && node scripts/desktop.mjs && node tests/backup.mjs",
     "test:ui": "node tests/ui.mjs",
     "test:ocr": "node tests/ocr.mjs",

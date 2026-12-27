@@ -33,7 +33,7 @@ write('dist/'+kit,zipSync(tree,{level:6}));
 const disk=unzipSync(read('dist/'+kit));
 assert.deepEqual(Object.keys(disk).sort(),Object.keys(tree).sort());
 for(const [name,bytes] of Object.entries(disk))assert(Buffer.from(bytes).equals(tree[name]),name);
-const assets=['MIU.html','MIU-Check.html','MIU.zip','MIU-integrations.zip',kit,'MIU-demo.mp4','MIU-demo-redacted.mp4',
+const assets=['MIU.html','MIU-Capture.html','MIU-Check.html','MIU.zip','MIU-integrations.zip',kit,'MIU-demo.mp4','MIU-demo-redacted.mp4',
   'MIU-source.zip','miu.js','THIRD-PARTY.txt'];
 await import('./overlays.mjs');
 assets.push('MIU-OBS.zip');

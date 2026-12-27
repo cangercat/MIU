@@ -6,7 +6,9 @@
 
 把常用截图和录屏目录添加到雾喵，新文件就会在本机自动遮码，原件保持不变。也可以直接打开单文件版，拖入图片或视频。
 
-**v0.3.0 新增备份核对**　换电脑或卸载游戏前，确认截图与存档是否完整复制。可在桌面版展开「核对截图与存档备份」，或[下载独立核对页](https://github.com/cangercat/MIU/releases/latest/download/MIU-Check.html)。
+**v0.4.0 · 截屏时就遮住 UID**　[下载截图页](https://github.com/cangercat/MIU/releases/latest/download/MIU-Capture.html)，用 Chrome 或 Edge 打开。先点「试用示例」，再选一个游戏窗口。每次截屏后检查预览，点「复制 PNG」即可粘贴到聊天里。用完请断开。
+
+已有截图按钮的工具可以加一个「自动遮挡 UID」开关。直接传入图片或像素，或让 MIU 截取指定窗口，成功后取回内存中的 PNG。[接入示例 · C# / Python / JavaScript](docs/screenshot-api.md)
 
 **[下载桌面版](#自动遮码--windows-和-macos)**　·　[下载 MIU.html](https://github.com/cangercat/MIU/releases/latest/download/MIU.html)　·　[备用 ZIP](https://github.com/cangercat/MIU/releases/latest/download/MIU.zip)　·　[查看发布说明](https://github.com/cangercat/MIU/releases/latest)　·　[接入文档](docs/integration.md)
 
@@ -34,7 +36,7 @@ https://github.com/user-attachments/assets/0cfb6ea9-6bb9-43d4-884a-9f0b6161778c
 - 只处理添加目录后新建或修改的文件。不会递归处理子目录。文件写入稳定后逐个处理，结果保存在各自目录下的 `MIU/Auto`。启动时会检查错过的新文件。
 - 遇到跟踪中断、疑似长数字等情况，副本放入 `MIU/Review`。可以选择所有副本都待复核。没有找到可遮挡的区域时不生成副本，处理记录会显示原因。需要时打开「手动编辑」补遮。
 - 默认检查两侧角落与画面内的文字候选。若界面固定，可以额外始终遮住右下角、左下角或两侧。固定区域即使没有数字也会变黑。
-- 剪贴板图片监听默认关闭。启用后本机处理新图片，把副本放进第一个目录，不替换剪贴板内容。不要直接粘贴原始截图。
+- 剪贴板图片监听默认关闭。启用后会把遮码副本放进第一个目录，剪贴板里仍是原图。打开「预览并复制最近遮码图」，检查后点「确认并复制」才会替换剪贴板。这个入口只提供最近成功处理的 `Auto` 静图，待复核的图片请在编辑器里检查。
 - 不会上传文件，也不会自动替你分享。请检查将要发布的副本，并关闭截图软件针对原件的自动上传。开场、新菜单、短暂出现的编号、切镜、低对比度和快速变焦尤其容易漏遮。音轨默认保留，可选择静音。
 
 **单文件版**　下载新版 `MIU.html`，打开后勾选「自动遮码并下载副本」。浏览器允许保存本地偏好时会记住选择。拖入文件后自动下载，多张图片会打包为 ZIP，清单按导入顺序标出未导出的项目。此方式需要提供文件，后台监听由桌面版提供。
@@ -43,11 +45,13 @@ https://github.com/user-attachments/assets/0cfb6ea9-6bb9-43d4-884a-9f0b6161778c
 
 ## 核对截图与存档备份
 
-1. 先关闭游戏，等备份完成。打开桌面版的核对面板，或用 Chrome / Edge 打开 `MIU-Check.html`。
+1. 先关闭游戏，等备份完成。打开桌面版的核对面板，或用 Chrome / Edge 打开[独立核对页](https://github.com/cangercat/MIU/releases/latest/download/MIU-Check.html)。
 2. 分别选择原件和备份文件夹。确认它们是两个不同的目录，再点「开始核对」。
 3. 检查结果中的「未找到副本」「内容不同」和「未能核对」。文件被改名或移动、但字节一致时单列为「其他路径匹配」。存档路径变了，游戏可能找不到它。
 
-按需读取两个目录的子文件夹，用 SHA-256 比较内容，不复制、不删除、不上传，也不添加监听。空文件、单个超过 128 MiB 的文件或读取失败的文件会标为未能核对。遮码副本与原图内容不同。核对结果不能证明文件位于独立磁盘、排除硬链接或保证存档能载入，请保留原件。
+4. 如果需要补备份，勾选缺失或内容不同的原件，确认后点「导出增量备份 ZIP」。每批最多 512 个文件、总计 128 MiB。导出前会重新核对内容。**ZIP 未加密，可能含未遮码原图和私人存档**，请保存到这两个目录之外。
+
+核对时按需读取子文件夹，用 SHA-256 比较内容，不改动两边的文件、不上传，也不添加监听。空文件、单个超过 128 MiB 的文件或读取失败的文件会标为未能核对。遮码副本与原图内容不同。核对结果不能证明文件位于独立磁盘、排除硬链接或保证存档能载入，请保留原件。
 
 ## 手动复核模式
 
@@ -88,6 +92,8 @@ npm run build
 
 ## 接入其他工具
 
+优先使用[内存截图接口](docs/screenshot-api.md)。工具自己截图时，玩家无需逐张选择文件。由 MIU 代截时需确认目标窗口。未命中或需要复核时接口不返回图片，宿主应暂停分享。拼图、多处 UID 和偏移的界面仍可能漏遮，发布前请检查结果。
+
 可以在现有工具中添加一个「用 MIU 打开」动作，把本地截图或录屏交给 MIU。已有 Web 或桌面编辑器也可以单独使用坐标识别、关键帧插值、像素遮挡，或通过命令行读写 JSON。无需嵌入整套界面。
 
 - [下载接入包](https://github.com/cangercat/MIU/releases/latest/download/MIU-integrations.zip)　·　[接入指南和调用示例](docs/integration.md)
@@ -105,10 +111,13 @@ npm run test:ui
 npm run test:video
 npm run test:desktop
 npm run test:backup
+npm run test:api
+node tests/capture-ui.mjs
+node tests/preview-browser.mjs
 npm run package
 ```
 
-浏览器测试使用本地 Chrome，可通过 `CHROME_BIN` 指定位置。视频测试还需要 `ffmpeg` 和 `ffprobe`。`npm run release:build` 在本机重新生成演示片、测试包和校验文件，不会推送代码或创建发布。详情见[测试说明](docs/verification.md)。
+浏览器测试使用本地 Chrome，可通过 `CHROME_BIN` 指定位置。视频测试还需要 `ffmpeg` 和 `ffprobe`，桌面截图接口测试使用 Python 3.9 或更高版本。`npm run release:build` 在本机重新生成演示片、测试包和校验文件，不会推送代码或创建发布。详情见[测试说明](docs/verification.md)。
 
 可查看 [Windows 两种架构](https://github.com/cangercat/MIU/actions/workflows/windows-check.yml) 和 [macOS 两种架构](https://github.com/cangercat/MIU/actions/workflows/macos-check.yml) 的构建和成品回归。接入 .NET 应用可参考 [C# 示例](examples/MiuAction.cs)。
 

@@ -2,14 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>雾喵 MIU</title><link rel="stylesheet" href="settings.css">
 </head>
 <body>
 <header><img src="mark.png" alt="" width="42"><b>雾喵 MIU</b><span class="spacer"></span><button id="editor"></button><button id="language">EN</button></header>
 <main>
-<section id="status"><div><i></i><strong id="headline"></strong></div><p id="sub"></p><button id="enabled"></button><progress max="1" hidden></progress></section>
+<section id="status"><div><i></i><strong id="headline"></strong></div><p id="sub"></p><button id="enabled"></button><progress max="1" hidden></progress>
+<button id="preview" hidden></button><p id="copyNote" role="status" hidden></p></section>
 <section>
 <div class="row"><h2 id="sources"></h2><button id="add" class="primary"></button></div>
 <ul id="folders"></ul><p id="hint"></p>
@@ -35,4 +36,11 @@
 <p id="footer"></p>
 <div role="alert" id="alert" hidden></div>
 </main>
+<dialog id="photoDialog" aria-labelledby="photoTitle" aria-describedby="photoHint">
+<div class="row"><h2 id="photoTitle"></h2><button id="zoomPhoto" aria-pressed="false" disabled></button></div>
+<p id="photoName"></p>
+<div id="photoFrame" tabindex="0"><img id="photoImage" alt=""></div>
+<p id="photoHint" role="status"></p>
+<div class="row"><button id="cancelPhoto" autofocus></button><button class="primary" id="confirmPhoto" disabled></button></div>
+</dialog>
 <script src="settings.js"></script><script src="backup.js"></script></body></html>

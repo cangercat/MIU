@@ -4,6 +4,8 @@ import {execFileSync} from 'node:child_process';
 import {setTimeout as pause} from 'node:timers/promises';
 import {strict as assert} from 'node:assert';
 import {_electron} from 'playwright-core';
+import {backupScript} from '../scripts/bundle-backup.mjs';
+import {verifyScreenshot} from './screenshot.mjs';
 
 async function until(label,check){
   for(let i=0;i<600;i++){
@@ -26,7 +28,8 @@ export async function checkBundle(root){
   const exe=mac?join(bundle,'Contents/MacOS/MIU'):join(root,name,'MIU.exe');
   const resources=mac?join(bundle,'Contents/Resources/app'):join(root,name,'resources/app');
   assert(!existsSync(join(resources,'exercise.mjs')));
-  assert(readFileSync(join(resources,'backup.js')).equals(readFileSync('desktop/backup.js')));
+  assert.equal(readFileSync(join(resources,'backup.js'),'utf8'),await backupScript());
+  await verifyScreenshot(exe,root);
   for(const f of ['MIU.html','miu.js']){
     assert(readFileSync(join(resources,f)).equals(readFileSync(join('dist',f))),f+' differs from build');
   }

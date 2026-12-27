@@ -118,6 +118,38 @@ export function expandHud(image,lines,boxes){
   return boxes;
 }
 
+// Cropped game menus can put a second line of faint UID text above the
+// bottom-left HUD. Require a continuous run in two neighbouring strips, well
+// away from the common chat icon. This is only an extra guard for a HUD hit.
+export function insetGuard({data,width:w,height:h}){
+  if(w<640||h<360)return;
+  const span=Math.ceil(w*.05),d=4*Math.max(1,Math.round(h/580));
+  const needed=Math.max(4,Math.round(h*.005));
+  const left=[.058,.096,.134,.172].map(f=>Math.floor(w*f));
+  let run=0;
+  for(let y=Math.floor(h*.84);y<h*.94;y++){
+    let previous=false,paired=false;
+    for(const x of left){
+      let edges=0,zones=0;
+      for(let i=0,p=4*(y*w+x);i<span;i++,p+=4){
+        const l=data[p+1];
+        if(data[p+3]<170||l<68||Math.max(data[p],data[p+2])-l>35||Math.abs(data[p]-data[p+2])>45)continue;
+        if(l-Math.min(data[p+1-d],data[p+1+d])<Math.min(38,l*.2))continue;
+        edges++;zones|=1<<Math.floor(i*10/span);
+      }
+      let spread=0;
+      for(;zones;zones&=zones-1)spread++;
+      const dense=edges>=Math.max(6,span*.10)&&spread>=6;
+      if(previous&&dense){paired=true;break}
+      previous=dense;
+    }
+    run=paired?run+1:0;
+    if(run>=needed){
+      return {...clip({x:w*.035,y:y-run-h*.018,width:w*.20,height:h*.054},w,h),kind:'hud'};
+    }
+  }
+}
+
 export function findUids(image,find,recognize){
   const {width:w,height:h}=image,lines=find(image);
   const boxes=expandHud(image,lines,hudBands(image));
@@ -137,6 +169,16 @@ export function findUids(image,find,recognize){
       const pad=Math.max(7,Math.ceil(a*.55));
       const z=union(hit,row);
       boxes.push({...clip({x:z.x-pad,y:z.y-pad,width:z.width+2*pad,height:z.height+2*pad},w,h),kind:hit.kind});
+    }
+  }
+  if(boxes.some(b=>b.kind==='hud')){
+    const left=boxes.find(b=>b.kind==='hud'&&b.x<w*.25);
+    const band=insetGuard(image);
+    // With an existing left HUD, avoid masking detached menu/chat lines.
+    if(band&&(!left||band.y+band.height*.8>=left.y)){
+      boxes.push(band);
+      if(!left)
+        boxes.push({...clip({x:0,y:h*.925,width:w*.19,height:h*.075},w,h),kind:'hud'});
     }
   }
   return {boxes:mergeDetections(boxes),truncated:candidates.length>rois.length};

@@ -49,4 +49,11 @@ const html=text('src/index.html')
   .replace('APP_SCRIPT',()=>app);
 if(VERSION!==JSON.parse(text('package.json')).version)throw Error('Release version mismatch');
 write('dist/MIU.html',html);
+const capture=(await pack('src/capture-page.mjs',defines)).replace(/<\/script/gi,'<\\/script');
+write('dist/MIU-Capture.html',text('src/capture.html')
+  .replace('APP_VERSION',VERSION)
+  .replace('MIU_ICON',text('src/index.html').match(/<svg viewBox="0 0 40 40"[\s\S]*?<\/svg>/)[0])
+  .replace('APP_HASH',createHash('sha256').update(capture).digest('base64'))
+  .replace('NOTICES_TEXT',()=>('MIU\n'+text('LICENSE')+'\n\n'+credits).replaceAll('&','&amp;').replaceAll('<','&lt;'))
+  .replace('APP_SCRIPT',()=>capture));
 console.log('MIU.html '+(Buffer.byteLength(html)/1048576).toFixed(2)+' MiB');

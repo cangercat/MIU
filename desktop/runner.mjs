@@ -22,8 +22,8 @@ export function processor(root,progress){
   const allowed=e=>worker&&!worker.isDestroyed()&&e.sender===worker.webContents&&e.senderFrame===worker.webContents.mainFrame&&task;
   ipcMain.handle('input-info',e=>{
     if(!allowed(e))throw Error('DENIED');
-    const {name,size,profile,mute}=task;
-    return {name,size,profile,mute};
+    const {name,size,profile,mute,api}=task;
+    return {name,size,profile,mute,api};
   });
   ipcMain.handle('input-chunk',async(e,offset)=>{
     if(!allowed(e)||!Number.isSafeInteger(offset)||offset<0||offset>=task.size)throw Error('DENIED');
@@ -52,8 +52,9 @@ export function processor(root,progress){
         if(!st.isFile()||[st.dev,st.ino,st.size,st.mtimeMs,st.ctimeMs].join('.')!==entry.rev)throw Error('CHANGED');
       }
       signal.addEventListener('abort',close,{once:true});touch();
-      const r=await page.executeJavaScript('window.begin()');
+      const r=await page.executeJavaScript('window.begin()',entry.api?.op==='capture');
       if(r.error)throw Error(r.error);
+      if(entry.api?.op==='prepare'&&r.status==='ready')return r;
       if(!Number.isSafeInteger(r.size)||r.size<1)throw Error('OUTPUT');
       async function* parts(){
         try{

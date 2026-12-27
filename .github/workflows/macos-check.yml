@@ -122,6 +122,8 @@ jobs:
           node node_modules/electron/install.js
           npm run test:desktop
           node tests/backup.mjs
+          node tests/capture-ui.mjs
+          node tests/preview-browser.mjs
       - name: Build and verify macOS desktop bundle
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: |

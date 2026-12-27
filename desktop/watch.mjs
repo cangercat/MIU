@@ -2,11 +2,11 @@ import {readdir,lstat,open,mkdir,realpath,rename,link,unlink,readFile,writeFile}
 import {watch} from 'node:fs';
 import {join,resolve,extname,basename} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
+import {photoRecord,sourceRevision as version} from './preview.mjs';
 
 const allowed=/\.(png|jpe?g|webp|bmp|avif|jxl|mp4|m4v|mov|webm)$/i;
 const movie=/\.(mp4|m4v|mov|webm)$/i;
 const digest=s=>createHash('sha256').update(s).digest('hex');
-const version=s=>[s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs].join('.');
 const unchanged=async entry=>{
   const stat=await lstat(entry.path);
   return stat.isFile()&&version(stat)===entry.rev;
@@ -27,7 +27,7 @@ export async function loadJSON(path,fallback){
   catch(e){if(e.code==='ENOENT')return fallback;throw e}
 }
 
-export async function writeCopy(task,result,valid){
+export async function writeCopy(task,result,valid,remember){
   const ext=result.ext;
   if(!['png','webm','mp4'].includes(ext))throw Error('FORMAT');
   const parent=await directory(task.dir);
@@ -40,12 +40,15 @@ export async function writeCopy(task,result,valid){
   if(await directory(dest)!==dest)throw Error('OUTPUT_LINK');
   const temp=join(dest,'.'+randomUUID()+'.part');
   const handle=await open(temp,'wx',0o600);
-  let length=0;
+  let length=0,published;
+  const hash=remember&&ext==='png'&&!movie.test(task.name)&&result.review===false&&
+    Number.isSafeInteger(result.masks)&&result.masks>0?createHash('sha256'):null;
   try{
     try{
       for await(const chunk of result.chunks){
         if(!valid())throw Error('CANCELLED');
         if(!chunk.length||chunk.length>4*1024*1024)throw Error('CHUNK');
+        hash?.update(chunk);
         await handle.writeFile(chunk);length+=chunk.length;
       }
       if(!length||length!==result.size)throw Error('SHORT_WRITE');
@@ -60,18 +63,24 @@ export async function writeCopy(task,result,valid){
     if(existing)throw Error('EXISTS');
     // Publish only a complete file. Never replace another file or follow an
     // existing destination symlink, including when resuming after a crash.
-    try{await link(temp,path)}
+    try{await link(temp,path);published=path}
     catch(e){
       if(e.code==='EEXIST')throw Error('EXISTS');
       if(!['EPERM','ENOTSUP','EXDEV','EOPNOTSUPP','EINVAL'].includes(e.code))throw e;
-      await rename(temp,join(dest,base+'-MIU-'+randomUUID()+'.'+ext));
+      published=join(dest,base+'-MIU-'+randomUUID()+'.'+ext);
+      await rename(temp,published);
     }
-    return dest;
   }finally{await unlink(temp).catch(()=>{})}
+  if(hash&&valid()){
+    const record=await photoRecord(task,published,length,hash.digest('hex')).catch(()=>null);
+    if(record&&valid())remember(record);
+  }
+  return dest;
 }
 
 export class Inbox{
-  constructor({history,run,notify=()=>{},delay=1800,recheck=60000}){
+  constructor({history,run,notify=()=>{},preview,delay=1800,recheck=60000}){
+    this.preview=preview;
     this.history=history;this.run=run;this.notify=notify;this.delay=delay;this.recheck=recheck;
     this.watchers=new Map();this.pending=new Map();this.done={};this.epoch=0;
     this.options={folders:[],enabled:false};this.scans=Promise.resolve();
@@ -89,6 +98,7 @@ export class Inbox{
     if(this.epoch===epoch)this.pump();
   }
   stop(){
+    this.preview?.set(null);
     this.epoch++;this.options.enabled=false;this.controller?.abort();
     clearTimeout(this.wake);clearTimeout(this.next);clearInterval(this.timer);this.wake=null;
     for(const watcher of this.watchers.values())watcher.close();
@@ -120,19 +130,22 @@ export class Inbox{
             const key=digest(path),rev=version(st);
             active.add(key);
             if(this.done[key]===rev||this.pending.get(key)?.rev===rev||this.current?.key===key&&this.current.rev===rev)continue;
+            this.preview?.set(null);
             this.pending.set(key,{dir:root.dir,name,path,size:st.size,rev,key,
               ready:Date.now()+this.delay*(movie.test(name)?2:1)});
           }
-        }catch{this.notify({state:'offline',name:basename(root.dir)})}
+        }catch{if(epoch===this.epoch){this.preview?.set(null);this.notify({state:'offline',name:basename(root.dir)})}}
       }
       if(epoch!==this.epoch)return;
+      if(this.preview?.photo?.source&&!active.has(digest(this.preview.photo.source)))this.preview.set(null);
       for(const [k,e] of this.pending)if(e.path&&!active.has(k))this.pending.delete(k);
       this.pump();
-    }).catch(()=>this.notify({state:'offline'}));
+    }).catch(()=>{if(epoch===this.epoch){this.preview?.set(null);this.notify({state:'offline'})}});
     return this.scans;
   }
   clipboard(bytes){
     if(this.options.enabled&&this.options.clipboard&&this.options.folders.length){
+      this.preview?.set(null);
       this.pending.set('clipboard',{key:'clipboard',name:'Clipboard.png',ready:0,dir:this.options.folders[0].dir,
         bytes,rev:randomUUID(),size:bytes.length});
       this.pump();
@@ -152,15 +165,16 @@ export class Inbox{
         const epoch=this.epoch,valid=()=>this.epoch===epoch;
         this.controller=new AbortController();
         const report=state=>this.notify({state,name:entry.name,queued:this.pending.size});
-        let state;
+        let state,photo;
         try{
           if(entry.path&&!await unchanged(entry)){this.wakeup();continue}
           if(!valid())continue;
           if(entry.size>(movie.test(entry.name)?250:32)*1024*1024)throw Error('LIMIT');
-          report('working');
+          this.preview?.set(null);report('working');
           const result=await this.run(entry,this.options,this.controller.signal);
+          const eligible=this.preview&&this.options.mode==='auto'&&result.review===false;
           result.review||=this.options.mode==='review';
-          await writeCopy(entry,result,valid);
+          await writeCopy(entry,result,valid,eligible?(p=>{photo=p}):undefined);
           state=result.review?'review':'saved';
         }catch(e){
           if(!valid())continue;
@@ -174,9 +188,11 @@ export class Inbox{
         if(!valid())continue;
         if(entry.path){
           this.done[entry.key]=entry.rev;
-          try{await saveJSON(this.history,this.done)}catch{report('error')}
+          try{await saveJSON(this.history,this.done)}catch{state='error'}
         }
+        if(!valid())continue;
         report(state);
+        if(valid()&&state==='saved'&&photo&&!this.pending.size)this.preview.set(photo);
       }
     }finally{this.running=false}
   }

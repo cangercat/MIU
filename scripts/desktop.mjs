@@ -3,6 +3,7 @@ import {dirname,join,resolve} from 'node:path';
 import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,cpSync,copyFileSync,renameSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {loadImage,createCanvas} from '@napi-rs/canvas';
+import {backupScript} from './bundle-backup.mjs';
 const require=createRequire(import.meta.url);
 const electron=require('electron');
 const version=JSON.parse(readFileSync('package.json')).version;
@@ -14,9 +15,9 @@ const icon=readFileSync('src/index.html','utf8').match(/<svg viewBox="0 0 40 40"
 const canvas=createCanvas(256,256);
 canvas.getContext('2d').drawImage(await loadImage(Buffer.from(icon)),0,0,256,256);
 writeFileSync(join(stage,'mark.png'),canvas.toBuffer('image/png'));
-for(const file of ['main.mjs','runner.mjs','watch.mjs','preload.cjs','processor.cjs','processor.html','process.js','settings.html','settings.js','settings.css'])
+for(const file of ['main.mjs','runner.mjs','watch.mjs','bridge.mjs','wire.mjs','preview.mjs','preload.cjs','processor.cjs','processor.html','process.js','settings.html','settings.js','settings.css'])
  copyFileSync('desktop/'+file,join(stage,file));
-copyFileSync('desktop/backup.js',join(stage,'backup.js'));
+writeFileSync(join(stage,'backup.js'),await backupScript());
 for(const file of ['MIU.html','miu.js','THIRD-PARTY.txt'])copyFileSync('dist/'+file,join(stage,file));
 copyFileSync('LICENSE',join(stage,'LICENSE'));
 writeFileSync(join(stage,'package.json'),JSON.stringify({name:'miu-desktop',productName:'MIU',main:'main.mjs',

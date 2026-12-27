@@ -1,7 +1,7 @@
 import {app,ipcMain,Menu,Tray,dialog,shell,clipboard,nativeImage} from 'electron';
 import {join,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createHash} from 'node:crypto';
+import {RecentPhoto,imageObserver} from './preview.mjs';
 import {loadJSON,saveJSON,Inbox,directory} from './watch.mjs';
 import {processor,localWindow} from './runner.mjs';
 
@@ -9,7 +9,17 @@ const root=fileURLToPath(new URL('.',import.meta.url)),mac=process.platform==='d
 const test=!app.isPackaged&&process.env.MIU_CHECK_DIR;
 app.setName('MIU');
 if(test)app.setPath('userData',test);
-if(!test&&!app.requestSingleInstanceLock()){app.quit()}
+const bridge=process.argv.includes('--miu-stdio');
+if(bridge){
+  // An explicit child-process mode, separate from the tray and watched folders.
+  app.on('window-all-closed',()=>{});
+  app.whenReady().then(async()=>{
+    if(mac)app.dock.hide();
+    const {startBridge}=await import('./bridge.mjs');
+    await startBridge(root);
+    app.exit(0);
+  }).catch(()=>app.exit(1));
+}else if(!test&&!app.requestSingleInstanceLock()){app.quit()}
 else{
   app.on('second-instance',()=>openSettings());
   app.on('activate',()=>openSettings());
@@ -20,10 +30,11 @@ else{
     app.exit(1);
   });
 }
-let settings,editor,options,config,tray,box,quitting=false,clipTimer,latest,history=[];
+let settings,editor,options,config,tray,box,quitting=false,clipTimer,observer,latest,history=[];
+const preview=new RecentPhoto(()=>{if(!quitting&&tray){menu();refresh()}});
 const en=()=>options?.language==='en';
 function refresh(){
-  if(settings&&!settings.isDestroyed())settings.webContents.send('state',{options,latest,history});
+  if(settings&&!settings.isDestroyed())settings.webContents.send('state',{options,latest,history,photo:preview.id});
 }
 function notify(item){
   latest=item;
@@ -43,9 +54,14 @@ async function manual(){
 }
 function menu(){
   const running=options.enabled&&options.folders.length>0;
+  const photo=preview.id;
   tray.setToolTip('MIU · '+(running?(en()?'Watching':'监听中'):(en()?'Paused':'已暂停')));
   tray.setContextMenu(Menu.buildFromTemplate([
     {label:en()?'Open MIU':'打开雾喵',click:openSettings},
+    {label:en()?'Preview and copy latest masked image':'预览并复制最近遮码图',enabled:!!photo,click:()=>{
+      if(!photo||photo!==preview.id||!settings||settings.isDestroyed())return;
+      openSettings();settings.webContents.send('preview-request',photo);
+    }},
     {label:en()?'Manual editor':'手动编辑',click:manual},
     {label:running?(en()?'Pause':'暂停监听'):(en()?'Resume':'继续监听'),enabled:!!options.folders.length,
       click:()=>update('enabled',!running).catch(()=>notify({state:'error'}))},
@@ -53,23 +69,21 @@ function menu(){
   ]));
 }
 function listenClipboard(){
-  clearInterval(clipTimer);
+  clearInterval(clipTimer);observer=null;
   if(!options.clipboard||!options.enabled||!options.folders.length||test)return;
-  let last='',fresh=true;
+  observer=imageObserver(bytes=>box.clipboard(bytes));
   const tick=()=>{
     try{
-      if(!clipboard.availableFormats().some(f=>f.startsWith('image/'))){last='';fresh=false;return}
+      if(!clipboard.availableFormats().some(f=>f.startsWith('image/'))){observer.observe(null);return}
       const picture=clipboard.readImage(),{width,height}=picture.getSize();
-      if(!width||width*height>24000000)return;
-      const bytes=picture.toPNG(),hash=createHash('sha256').update(bytes).digest('hex');
-      if(last!==hash&&!fresh)box.clipboard(bytes);
-      last=hash;
+      if(!width||!height||width*height>24000000){preview.set(null);return}
+      observer.observe(picture);
     }catch{/* Locked by another application. Leave the clipboard untouched. */}
-    fresh=false;
   };
   tick();clipTimer=setInterval(tick,2400);
 }
 async function save(next){
+  preview.set(null);
   if(!next.folders.length)next.enabled=false;
   await saveJSON(config,next);options=next;
   await box.configure(next);
@@ -122,12 +136,30 @@ async function start(){
   options=await loadJSON(config,{enabled:false,folders:[],mode:'auto',profile:'auto',mute:false,clipboard:false,
     language:app.getLocale().startsWith('zh')?'zh':'en',login:false});
   options.login=app.isPackaged&&app.getLoginItemSettings(mac?{}:{args:['--background']}).openAtLogin;
-  box=new Inbox({history:join(user,'processed.json'),run,notify});await box.init();
+  box=new Inbox({history:join(user,'processed.json'),run,notify,preview});await box.init();
   const image=nativeImage.createFromPath(join(root,'mark.png'));
   settings=localWindow(root,'preload.cjs',{width:690,height:804,minWidth:545,minHeight:570,
     icon:image,backgroundColor:'#f3f5fa',autoHideMenuBar:true});
   settings.on('close',e=>{if(!quitting){e.preventDefault();settings.hide()}});
+  settings.on('hide',()=>{preview.cancel();if(!quitting)settings.webContents.send('preview-request',null)});
   let active=false;
+  ipcMain.handle('preview',async(e,action,key)=>{
+    if(settings.isDestroyed()||e.sender!==settings.webContents||e.senderFrame!==e.sender.mainFrame)return false;
+    if(action==='cancel'){preview.cancel();return true}
+    const ready=()=>!quitting&&!active&&!settings.isDestroyed()&&settings.isVisible()&&
+      latest?.state==='saved'&&options.enabled&&options.mode==='auto'&&!box.pending.size;
+    if(!ready()||typeof key!=='string')return false;
+    if(action==='show')return preview.show(key);
+    if(action!=='confirm')return false;
+    return preview.confirm(key,bytes=>{
+      if(!ready()||!settings.isFocused())return false;
+      const image=nativeImage.createFromBuffer(bytes,{scaleFactor:1});
+      if(image.isEmpty())return false;
+      clipboard.writeImage(image);
+      observer?.written(image);
+      return true;
+    });
+  });
   ipcMain.handle('settings',async(e,action,value)=>{
     if(e.sender!==settings.webContents||e.senderFrame!==e.sender.mainFrame||active)return false;
     active=true;

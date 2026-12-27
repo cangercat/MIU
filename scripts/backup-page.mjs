@@ -1,7 +1,8 @@
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {backupScript} from './bundle-backup.mjs';
 const read=file=>readFile('desktop/'+file,'utf8');
 const panel=(await read('settings.html')).match(/<section id="backup">[\s\S]*?<\/section>/)[0].replace('<details>','<details open>');
-const css=await read('settings.css'),js=await read('backup.js');
+const css=await read('settings.css'),js=await backupScript();
 const html=`<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>雾喵 MIU · 备份核对</title>

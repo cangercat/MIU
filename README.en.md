@@ -6,7 +6,9 @@
 
 Choose where your games save screenshots and recordings. MIU watches those folders on your computer, masks player IDs in new captures and saves separate copies. For occasional edits, open the single HTML file and drop in a screenshot or clip.
 
-**New in v0.3.0**　Check that your screenshots and game saves made it to a backup before switching computers or uninstalling a game. Expand **Check screenshot and save backups** in the desktop app or [download the standalone checker](https://github.com/cangercat/MIU/releases/latest/download/MIU-Check.html).
+**New in v0.4.0 · Mask as you capture**　[Download the capture page](https://github.com/cangercat/MIU/releases/latest/download/MIU-Capture.html) and open it in Chrome or Edge. Try the sample, then choose a single game window. Check the preview before you select **Copy PNG**. Disconnect when you finish.
+
+If your tool already takes screenshots, add a **Mask UID automatically** checkbox. Pass an image or pixels to MIU, or ask MIU to capture a specific window. Receive the masked PNG in memory. [C#, Python and JavaScript examples](docs/screenshot-api.md#english)
 
 **[Download the desktop app](#automatic-masking-on-windows-and-macos)** · [Download MIU.html](https://github.com/cangercat/MIU/releases/latest/download/MIU.html) · [ZIP](https://github.com/cangercat/MIU/releases/latest/download/MIU.zip) · [Release notes](https://github.com/cangercat/MIU/releases/latest) · [Integration guide](docs/integration.md)
 
@@ -36,7 +38,7 @@ On Mac, if you used v0.2.0, quit the old app, replace it with v0.2.1 or later an
 - **`MIU/Auto`** holds masked copies inside each capture folder. MIU waits for files to finish saving and processes them one at a time. It checks new or changed files in the selected folders, skips subfolders and checks for missed captures at startup.
 - **`MIU/Review`** holds copies that need a closer look, for example when tracking stops or MIU finds another possible ID. You can route all copies here. If MIU finds no region to mask, it skips the export and logs the reason. Use **Manual editor** to add missing masks.
 - **Always cover** adds a fixed mask over the bottom left, bottom right or both corners, even if no digits are visible. By default, MIU checks the corners and looks for text elsewhere in the frame.
-- Clipboard monitoring is off by default. If enabled, MIU saves copies of new clipboard images to the first folder. **The original stays on your clipboard.** Pasting it will share the unmasked image.
+- Clipboard monitoring is off by default. If enabled, MIU saves masked copies to the first folder. **The original stays on your clipboard** until you select **Preview and copy latest masked image**, check the result and choose **Confirm and copy**. Only the latest successful still in `Auto` is eligible. Open flagged images in the editor.
 
 **Check the copy before sharing.** MIU processes files locally and never posts them. Turn off any automatic uploads of originals in your capture software. Check opening frames, menus, brief IDs, cuts, low contrast and fast zooms. Exports keep the main audio track by default. Enable muting if voices could identify someone.
 
@@ -76,19 +78,22 @@ Automatic mode checks the first frame, scene cuts, sudden local changes and peri
 
 ## Integrate MIU with another tool
 
+Use the [in-memory screenshot API](docs/screenshot-api.md#english) for a capture button. Supply existing frames without a file picker or ask for consent to capture a single window. Stop sharing if the API finds no UID or requests a review. Check collages, shifted layouts and scenes with several IDs even after a successful result.
+
 Add an **Open with MIU** action to pass a local capture to the editor. You can also use detection, keyframe interpolation and pixel masking separately, or pass JSON through the command line.
 
 - [Download the integration kit](https://github.com/cangercat/MIU/releases/latest/download/MIU-integrations.zip) · [Examples](docs/integration.md)
 - [Project selection and compatibility checks](docs/compatibility.md)
 - [Test methods, performance and limitations](docs/verification.md)
 
-The detailed guides are in Chinese.
+The screenshot API guide is bilingual. The older technical guides are in Chinese.
 
 ## Check a backup
 
-1. Close the game and let your backup finish. Open the desktop checker or open `MIU-Check.html` in Chrome or Edge and select **EN**.
+1. Close the game and let your backup finish. Open the desktop checker or open the [standalone checker](https://github.com/cangercat/MIU/releases/latest/download/MIU-Check.html) in Chrome or Edge and select **EN**.
 2. Select the original and backup folders. Confirm they are different folders, then click **Compare files**.
 3. Review missing, changed and unreadable files. If a byte-for-byte copy has a different name or path, MIU lists it under **Other path**. A game may need the original path to load a save.
+4. Select missing or changed originals, confirm and choose **Export incremental ZIP**. MIU verifies each file again. Each export can contain up to 512 files totaling 128 MiB. **The archive is unencrypted and may include unmasked originals or private saves.** Save it outside both folders.
 
 MIU checks subfolders on demand, compares SHA-256 hashes locally and leaves the files untouched. It does not start a watcher or upload anything. Empty files, files over 128 MiB and read errors are reported separately. Redacted copies differ from the originals. Keep your originals until you know the backup is on independent storage and the game can load it. The checker cannot establish either of those facts or rule out hard links.
 
@@ -110,10 +115,13 @@ npm run test:ui
 npm run test:video
 npm run test:desktop
 npm run test:backup
+npm run test:api
+node tests/capture-ui.mjs
+node tests/preview-browser.mjs
 npm run package
 ```
 
-Browser tests use Chrome. Set `CHROME_BIN` to override its location. Video tests also need `ffmpeg` and `ffprobe`. See [GitHub Actions](https://github.com/cangercat/MIU/actions/workflows/macos-check.yml) for Apple silicon and Intel tests. Safari, Finder and system clipboard behavior still need separate checks on a Mac desktop.
+Browser tests use Chrome. Set `CHROME_BIN` to override its location. Video tests also need `ffmpeg` and `ffprobe`. The desktop screenshot API test uses Python 3.9 or later. See [GitHub Actions](https://github.com/cangercat/MIU/actions/workflows/macos-check.yml) for Apple silicon and Intel tests. Safari, Finder and system clipboard behavior still need separate checks on a Mac desktop.
 
 `npm run release:build` rebuilds sample clips, test packages and checksums locally. It does not push commits or publish a release.
 
