@@ -153,7 +153,12 @@ class Miu:
                 child.wait(timeout=2)
             except (OSError, subprocess.TimeoutExpired):
                 child.kill()
-                child.wait(timeout=3)
+                try:
+                    child.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    # Windows may still be releasing the process after kill().
+                    # Reap it without replacing the original MIU result or error.
+                    threading.Thread(target=child.wait, daemon=True).start()
             finally:
                 child.stdout.close()
 

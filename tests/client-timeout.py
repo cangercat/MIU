@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import threading
 import time
@@ -17,6 +18,27 @@ from miu_client import Miu, MiuError
 
 PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==")
+
+
+class SlowExit(unittest.TestCase):
+    def test_slow_exit_does_not_replace_the_request_error(self):
+        child = peer()
+        done = threading.Event()
+
+        def wait(timeout=None):
+            if timeout is not None:
+                raise subprocess.TimeoutExpired("MIU", timeout)
+            done.set()
+
+        child.wait.side_effect = wait
+        with patch.object(miu_client.subprocess, "Popen", return_value=child):
+            with Miu(sys.executable) as miu:
+                with self.assertRaisesRegex(MiuError, "^STARTUP_TIMEOUT$"):
+                    miu.capture("STARTUP_TIMEOUT")
+                self.assertIsNone(miu.last_result)
+                self.assertIsNone(miu._child)
+        self.assertTrue(done.wait(5))
+        child.kill.assert_called_once()
 
 
 def peer(*args, **kwargs):
