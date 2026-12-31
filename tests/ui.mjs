@@ -76,17 +76,34 @@ try{
  for(let visit=0;visit<6;visit++){
    const index=visit%2;
    if(visit){await p.click('#next');await waitScan(p)}
-   const snapshot=await p.evaluate(()=>({
-     background:[...document.querySelector('#picture').getContext('2d').getImageData(10,10,1,1).data],
-     ready:!document.querySelector('#review').disabled,
-     count:document.querySelectorAll('.box').length,
-     status:document.querySelector('#notice').textContent,
-     glyphPixels:document.querySelector('#picture').getContext('2d').getImageData(1060,680,220,30)
-       .data.reduce((n,v,i)=>n+Number(i%4===0&&v>=200),0),
-     width:document.querySelector('#picture').width,
-     height:document.querySelector('#picture').height
-   }));
-   assert(snapshot.background[3]===255&&snapshot.glyphPixels>100&&snapshot.ready&&snapshot.count===1,
+   const {preview,band,inlineCount,...snapshot}=await p.evaluate(()=>{
+     const picture=document.querySelector('#picture');
+     const raw=picture.getContext('2d').getImageData(1060,680,220,30).data;
+     return {
+       ready:!document.querySelector('#review').disabled,
+       count:document.querySelectorAll('.box').length,
+       status:document.querySelector('#notice').textContent,
+       inlineCount:raw.reduce((n,v,i)=>n+Number(i%4===0&&v>=200),0),
+       band:Array.from(raw),
+       preview:picture.toDataURL('image/png')
+     };
+   });
+   // Count the original readback and independently decode the displayed
+   // preview in Node. Either view losing the UID must fail the check.
+   const visible=await loadImage(Buffer.from(preview.split(',')[1],'base64'));
+   assert.deepEqual([visible.width,visible.height],[1280,720]);
+   const view=createCanvas(1280,720).getContext('2d');
+   view.drawImage(visible,0,0);
+   const countInk=rgba=>{
+     let sum=0;
+     for(let i=0;i<rgba.length;i+=4)if(rgba[i]>=200&&rgba[i+3]===255)sum++;
+     return sum;
+   };
+   snapshot.background=[...view.getImageData(10,10,1,1).data];
+   snapshot.glyphPixels=countInk(band);
+   snapshot.previewPixels=countInk(view.getImageData(1060,680,220,30).data);
+   console.log('preview',index,visit,inlineCount,snapshot.glyphPixels,snapshot.previewPixels);
+   assert(snapshot.background[3]===255&&snapshot.glyphPixels>100&&snapshot.previewPixels>100&&snapshot.ready&&snapshot.count===1,
      'batch item '+index+' visit '+visit+' '+JSON.stringify(snapshot));
    await p.check('#review');
  }
