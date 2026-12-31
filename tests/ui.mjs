@@ -71,8 +71,11 @@ try{
  await p.click('#clear');await p.setInputFiles('#files',[test,second]);
  await waitScan(p);
  await p.waitForFunction(()=>document.querySelectorAll('#strip button').length===2);
- for(let index=0;index<2;index++){
-   if(index){await p.click('#next');await waitScan(p)}
+ // Verify both freshly decoded and reselected PNG/JPEG previews. A box alone
+ // does not prove the image behind it was painted.
+ for(let visit=0;visit<6;visit++){
+   const index=visit%2;
+   if(visit){await p.click('#next');await waitScan(p)}
    const snapshot=await p.evaluate(()=>({
      ready:!document.querySelector('#review').disabled,
      count:document.querySelectorAll('.box').length,
@@ -82,7 +85,7 @@ try{
      width:document.querySelector('#picture').width,
      height:document.querySelector('#picture').height
    }));
-   assert(snapshot.glyphPixels>100&&snapshot.ready&&snapshot.count===1,'batch item '+index+' '+JSON.stringify(snapshot));
+   assert(snapshot.glyphPixels>100&&snapshot.ready&&snapshot.count===1,'batch item '+index+' visit '+visit+' '+JSON.stringify(snapshot));
    await p.check('#review');
  }
  const [name,bytes]=await download(p,'save');await checkPng(bytes,1280,720);assert(name.startsWith('redacted-'));

@@ -139,10 +139,15 @@ async function select(item){
   picture.width=picture.height=0;show('board',false);
   refresh();item.tab.scrollIntoView({block:'nearest',inline:'nearest'});
   try{
-    const c=await decode(item.file);
-    if(token!==focusToken){c.width=0;return}
-    item.w=picture.width=c.width;item.h=picture.height=c.height;
-    picture.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0);c.width=0;
+    // Paint the preview directly. A deferred canvas-to-canvas copy can lose
+    // its source when the temporary canvas is immediately resized to zero.
+    await decode(item.file,(width,height)=>{
+      if(token!==focusToken)throw Error('CANCELLED');
+      item.w=picture.width=width;item.h=picture.height=height;
+      picture.getContext('2d',{willReadFrequently:true});
+      return picture;
+    });
+    if(token!==focusToken)return;
     item.error=false;loaded=item;
     show('board',true);setTool('draw');changeZoom(1);
   }catch{if(token===focusToken){item.error=true;message('formatError')}}

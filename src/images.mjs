@@ -8,7 +8,7 @@ export function canvas(w,h){
 export function png(c) {
   return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('ENCODE_FAILED')),'image/png'));
 }
-export async function decode(file){
+export async function decode(file,makeCanvas=canvas){
   if(file.size>FILE_LIMIT)throw Error('FILE_SIZE');
   const bytes=new Uint8Array(await file.arrayBuffer());
   const {type}=inspect(bytes);
@@ -16,7 +16,7 @@ export async function decode(file){
     ?globalThis.readInput.asset(key)
     :Uint8Array.from(atob(key==='jxl'?EMBED_JXL:EMBED_AVIF),v=>v.charCodeAt(0)));
   if(decoded){
-    const c=canvas(decoded.width,decoded.height);
+    const c=makeCanvas(decoded.width,decoded.height);
     c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(decoded.data),decoded.width,decoded.height),0,0);
     return c;
   }
@@ -25,7 +25,7 @@ export async function decode(file){
   try{
     img.src=url;await img.decode();
     size(img.naturalWidth,img.naturalHeight);
-    const c=canvas(img.naturalWidth,img.naturalHeight);
+    const c=makeCanvas(img.naturalWidth,img.naturalHeight);
     c.getContext('2d').drawImage(img,0,0);
     return c;
   }finally{URL.revokeObjectURL(url)}
