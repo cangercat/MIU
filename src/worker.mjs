@@ -10,7 +10,9 @@ let scanner;
 self.onmessage=async ({data})=>{
   const {id,image,options}=data;
   try{
-    scanner??=createScanner(self.TesseractCore,decode(EMBED_WASM),gunzipSync(decode(EMBED_ENG)));
+    scanner??=EMBED_WASM===null
+      ?createScanner(self.TesseractCore,data.weights.wasm,data.weights.language)
+      :createScanner(self.TesseractCore,decode(EMBED_WASM),gunzipSync(decode(EMBED_ENG)));
     const response=(await scanner).scan(image,options);
     self.postMessage({id,response});
   }catch{

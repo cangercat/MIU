@@ -9,7 +9,8 @@ const validID=id=>Number.isSafeInteger(id)&&id>0;
 const keys=new Set(['v','id','op','length','title','profile','mode','areas','format','width','height']);
 const allowed=new Set(['OPTIONS','INVALID_BOX','BOXES_REQUIRED','TOO_MANY','FILE_SIZE','IMAGE_SIZE','UNSUPPORTED',
   'ANIMATED','NO_UID','REVIEW_REQUIRED','NO_FRAME','DECODE','WINDOW_REQUIRED','SOURCE_ENDED','CAPTURE_TIMEOUT',
-  'WINDOW_UNAVAILABLE','AMBIGUOUS_WINDOW','WINDOW_DENIED','CANCELLED','BUSY','PIXEL_FORMAT','SCAN_TIMEOUT','OCR_FAILED']);
+  'WINDOW_UNAVAILABLE','AMBIGUOUS_WINDOW','WINDOW_DENIED','CANCELLED','BUSY','PIXEL_FORMAT','SCAN_TIMEOUT','OCR_FAILED',
+  'STARTUP_TIMEOUT','PROCESSING_TIMEOUT']);
 export function validateRequest(q){
   if(!q||q.v!==1||!validID(q.id)||Object.keys(q).some(k=>!keys.has(k)))failure('OPTIONS');
   if(q.op==='prepare'&&q.length===0&&Object.keys(q).length===4)return;

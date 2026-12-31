@@ -32,20 +32,22 @@ public sealed class MiuClient : IAsyncDisposable
 {
     private const int MaxOutput = 100 * 1024 * 1024;
     private readonly ProcessStartInfo _start;
-    private readonly TimeSpan _timeout;
+    private readonly TimeSpan? _timeout;
+    private long? _lastProcessed;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly CancellationTokenSource _closed = new();
     private Process? _child;
     private long _id;
 
     /// <param name="executable">Trusted absolute path to MIU.exe or the executable inside MIU.app.</param>
-    /// <param name="timeout">Maximum duration of one request, including approval time.</param>
+    /// <param name="timeout">Override the entire request budget, including startup and approval.
+    /// Defaults to 420 seconds on a cold start or after 75 seconds idle, otherwise 90 seconds.</param>
     /// <param name="app">Optional trusted Electron project path for development only.</param>
     public MiuClient(string executable, TimeSpan? timeout = null, string? app = null)
     {
-        _timeout = timeout ?? TimeSpan.FromSeconds(90);
-        if (_timeout <= TimeSpan.Zero || _timeout.TotalMilliseconds > int.MaxValue)
+        if (timeout is { } limit && (limit <= TimeSpan.Zero || limit.TotalMilliseconds > int.MaxValue))
             throw new ArgumentOutOfRangeException(nameof(timeout));
+        _timeout = timeout;
         static bool Local(string path) => Path.IsPathFullyQualified(path)
             && !path.StartsWith(@"\\", StringComparison.Ordinal) && !path.StartsWith("//", StringComparison.Ordinal);
         if (!Local(executable) || !File.Exists(executable))
@@ -151,6 +153,10 @@ public sealed class MiuClient : IAsyncDisposable
         return bytes;
     }
 
+    // The desktop may unload its renderer while the child process stays connected.
+    internal static TimeSpan RequestBudget(TimeSpan? timeout, TimeSpan? idle) =>
+        timeout ?? TimeSpan.FromSeconds(idle is null || idle.Value.TotalSeconds >= 75 ? 420 : 90);
+
     private async Task<byte[]> SendAsync(string op, ReadOnlyMemory<byte> data, string? format, int? width,
         int? height, string? title, MiuOptions? options, CancellationToken token)
     {
@@ -164,7 +170,8 @@ public sealed class MiuClient : IAsyncDisposable
             long id = ++_id;
             var header = Header(op, id, data.Length, format, width, height, title, settings);
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, _closed.Token);
-            deadline.CancelAfter(_timeout);
+            deadline.CancelAfter(RequestBudget(_timeout,
+                _lastProcessed is long last ? Stopwatch.GetElapsedTime(last) : null));
             try
             {
                 // Launch and anonymous pipe operations must never block a UI thread.
@@ -229,12 +236,18 @@ public sealed class MiuClient : IAsyncDisposable
                     return png;
                 }, deadline.Token).ConfigureAwait(false);
                 deadline.Token.ThrowIfCancellationRequested();
+                _lastProcessed = Stopwatch.GetTimestamp();
                 return result;
             }
             catch (Exception ex)
             {
                 if (!deadline.IsCancellationRequested && ex is MiuException { Code: "NO_UID" or "REVIEW_REQUIRED"
-                    or "WINDOW_DENIED" or "WINDOW_UNAVAILABLE" or "AMBIGUOUS_WINDOW" }) throw;
+                    or "WINDOW_DENIED" or "WINDOW_UNAVAILABLE" or "AMBIGUOUS_WINDOW" } refusal)
+                {
+                    // Window checks can fail before the renderer is even loaded.
+                    if (refusal.RequiresReview) _lastProcessed = Stopwatch.GetTimestamp();
+                    throw;
+                }
                 await CloseAsync(true).ConfigureAwait(false);
                 token.ThrowIfCancellationRequested();
                 _closed.Token.ThrowIfCancellationRequested();
@@ -284,6 +297,7 @@ public sealed class MiuClient : IAsyncDisposable
     {
         var p = _child;
         _child = null;
+        _lastProcessed = null;
         if (p == null) return;
         using (p)
         {

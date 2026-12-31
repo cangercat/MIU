@@ -59,6 +59,8 @@ jobs:
           node tests/window-capture.mjs
       - name: Test the image pipeline and file watcher
         run: npm test
+      - name: Test cold and warm client deadlines
+        run: python -B tests/client-timeout.py
       - name: Test detection
         run: npm run test:ocr
       - name: Locate browser and prepare verified test media tools
@@ -113,6 +115,29 @@ jobs:
           path: |
             dist/MIU-Windows-*.zip
             dist/windows.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Verify the offline release files and demo clips
+        if: matrix.cpu == 'x64'
+        run: node scripts/release.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: matrix.cpu == 'x64'
+        with:
+          name: MIU-files
+          path: |
+            dist/MIU.html
+            dist/MIU-Capture.html
+            dist/MIU-Check.html
+            dist/MIU.zip
+            dist/MIU-integrations.zip
+            dist/MIU-source.zip
+            dist/MIU-OBS.zip
+            dist/MIU-Mac-check.zip
+            dist/MIU-demo*.mp4
+            dist/THIRD-PARTY.txt
+            dist/miu.js
+            dist/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 7

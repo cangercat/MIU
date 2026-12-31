@@ -36,8 +36,14 @@ const pack=async (entry,defs={},extra={})=>{
     define:{'import.meta.url':'"file:///miu/"',...Object.fromEntries(Object.entries(defs).map(([k,v])=>[k,JSON.stringify(v)]))},...extra});
   return result.outputFiles[0].text.trim();
 };
-const worker=text(base+'tesseract-core-lstm.js')+'\n'+await pack('src/worker.mjs',{EMBED_WASM:encode(base+'tesseract-core-lstm.wasm'),EMBED_ENG:encode(model)});
-const defines={EMBED_WORKER:worker,EMBED_JXL:encode('node_modules/@jsquash/jxl/codec/dec/jxl_dec.wasm'),EMBED_AVIF:encode('node_modules/@jsquash/avif/codec/dec/avif_dec.wasm')};
+const core=text(base+'tesseract-core-lstm.js')+'\n';
+const worker=core+await pack('src/worker.mjs',{EMBED_WASM:encode(base+'tesseract-core-lstm.wasm'),EMBED_ENG:encode(model)});
+const defines={EMBED_WORKER:worker,EMBED_JXL:encode('node_modules/@jsquash/jxl/codec/dec/jxl_dec.wasm'),EMBED_AVIF:encode('node_modules/@jsquash/avif/codec/dec/avif_dec.wasm'),LOCAL_ASSETS:false};
+// Only the desktop processor has a private binary asset channel. The browser
+// SDK and single-file pages stay entirely self-contained.
+const localWorker=core+await pack('src/worker.mjs',{EMBED_WASM:null,EMBED_ENG:null});
+const processor=await pack('src/sdk.mjs',{EMBED_WORKER:localWorker,EMBED_JXL:null,EMBED_AVIF:null,LOCAL_ASSETS:true},{globalName:'MIU'});
+write('dist/processor-sdk.js',processor+'\n');
 const app=(await pack('src/app.mjs',defines)).replace(/<\/script/gi,'<\\/script');
 const sdk=await pack('src/sdk.mjs',defines,{globalName:'MIU'});
 write('dist/miu.js',sdk+'\n');

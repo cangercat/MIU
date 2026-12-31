@@ -12,7 +12,9 @@ export async function decode(file){
   if(file.size>FILE_LIMIT)throw Error('FILE_SIZE');
   const bytes=new Uint8Array(await file.arrayBuffer());
   const {type}=inspect(bytes);
-  const decoded=await decodeSpecial(type,bytes,key=>Uint8Array.from(atob(key==='jxl'?EMBED_JXL:EMBED_AVIF),v=>v.charCodeAt(0)));
+  const decoded=await decodeSpecial(type,bytes,key=>typeof LOCAL_ASSETS!=='undefined'&&LOCAL_ASSETS
+    ?globalThis.readInput.asset(key)
+    :Uint8Array.from(atob(key==='jxl'?EMBED_JXL:EMBED_AVIF),v=>v.charCodeAt(0)));
   if(decoded){
     const c=canvas(decoded.width,decoded.height);
     c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(decoded.data),decoded.width,decoded.height),0,0);

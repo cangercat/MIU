@@ -14,7 +14,9 @@ For folder watching, use the ZIP labeled with your OS and CPU. `MIU.zip` contain
 Install the MIU desktop app for my OS and CPU from https://github.com/cangercat/MIU/releases/latest in its own folder after verifying it against SHA256SUMS.txt from that release, preserve my settings, check that it starts and tell me how to open it.
 ```
 
-**New in v0.4.0 · Mask as you capture**　[Download the capture page](https://github.com/cangercat/MIU/releases/latest/download/MIU-Capture.html) and open it in Chrome or Edge. Try the sample, then choose a single game window. Check the preview before you select **Copy PNG**. Disconnect when you finish.
+**New in v0.4.1 · Fewer timeouts on the first screenshot**　The desktop app loads the recognition model on demand and times startup separately from image processing. If your tool embeds MIU, update the [Python or C# client](https://github.com/cangercat/MIU/releases/latest/download/MIU-integrations.zip) as well. [Timeout settings](docs/screenshot-api.md#timeouts)
+
+**Mask as you capture**　[Download the capture page](https://github.com/cangercat/MIU/releases/latest/download/MIU-Capture.html) and open it in Chrome or Edge. Try the sample, then choose a single game window. Check the preview before you select **Copy PNG**. Disconnect when you finish.
 
 If your tool already takes screenshots, add a **Mask UID automatically** checkbox. Pass an image or pixels to MIU, or ask MIU to capture a specific window. Receive the masked PNG in memory. [C#, Python and JavaScript examples](docs/screenshot-api.md#english)
 

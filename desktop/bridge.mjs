@@ -2,6 +2,7 @@ import {app,desktopCapturer,dialog,session,systemPreferences} from 'electron';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {processor} from './runner.mjs';
+import {timedRequest} from './startup.mjs';
 import {serve,OUTPUT} from './wire.mjs';
 
 const policy='miu';
@@ -56,19 +57,19 @@ export async function startBridge(root){
     }
     const api={op:q.op,profile:q.profile,mode:q.mode,areas:q.areas,
       format:q.format??'encoded',width:q.width,height:q.height};
-    const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),70000);
     try{
-      const r=await run({size:bytes.length,bytes,api},{},controller.signal);
-      if(q.op==='prepare')return r;
-      if(r.size>OUTPUT)throw Error('IMAGE_SIZE');
-      const parts=[];
-      let total=0;
-      for await(const chunk of r.chunks){total+=chunk.length;parts.push(chunk)}
-      if(total!==r.size)throw Error('OUTPUT');
-      return {...r,bytes:Buffer.concat(parts,total)};
+      return await timedRequest(async(signal,ready)=>{
+        const r=await run({size:bytes.length,bytes,api},{},signal,ready);
+        if(q.op==='prepare')return r;
+        if(r.size>OUTPUT)throw Error('IMAGE_SIZE');
+        const parts=[];
+        let total=0;
+        for await(const chunk of r.chunks){total+=chunk.length;parts.push(chunk)}
+        if(total!==r.size)throw Error('OUTPUT');
+        return {...r,bytes:Buffer.concat(parts,total)};
+      });
     }finally{
-      grant=null;clearTimeout(timer);
+      grant=null;
     }
   });
 }

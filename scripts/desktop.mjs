@@ -15,10 +15,13 @@ const icon=readFileSync('src/index.html','utf8').match(/<svg viewBox="0 0 40 40"
 const canvas=createCanvas(256,256);
 canvas.getContext('2d').drawImage(await loadImage(Buffer.from(icon)),0,0,256,256);
 writeFileSync(join(stage,'mark.png'),canvas.toBuffer('image/png'));
-for(const file of ['main.mjs','runner.mjs','watch.mjs','bridge.mjs','wire.mjs','preview.mjs','preload.cjs','processor.cjs','processor.html','process.js','settings.html','settings.js','settings.css'])
+for(const file of ['main.mjs','runner.mjs','startup.mjs','watch.mjs','bridge.mjs','wire.mjs','preview.mjs','preload.cjs','processor.cjs','processor.html','process.js','settings.html','settings.js','settings.css'])
  copyFileSync('desktop/'+file,join(stage,file));
 writeFileSync(join(stage,'backup.js'),await backupScript());
-for(const file of ['MIU.html','miu.js','THIRD-PARTY.txt'])copyFileSync('dist/'+file,join(stage,file));
+for(const file of ['MIU.html','miu.js','processor-sdk.js','THIRD-PARTY.txt'])copyFileSync('dist/'+file,join(stage,file));
+for(const name of ['avif','jxl'])copyFileSync('node_modules/@jsquash/'+name+'/codec/dec/'+name+'_dec.wasm',join(stage,name+'.wasm'));
+copyFileSync('node_modules/tesseract.js-core/tesseract-core-lstm.wasm',join(stage,'ocr.wasm'));
+copyFileSync('node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',join(stage,'eng.traineddata.gz'));
 copyFileSync('LICENSE',join(stage,'LICENSE'));
 writeFileSync(join(stage,'package.json'),JSON.stringify({name:'miu-desktop',productName:'MIU',main:'main.mjs',
  version}));

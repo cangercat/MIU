@@ -58,7 +58,9 @@ byte[] png = await miu.CaptureAsync(exactWindowTitle, cancellationToken: cancell
 
 - `PrepareAsync` 与 `WarmUpAsync` 等价，只做预热。每个客户端同时处理一份请求。重叠调用返回 `BUSY`，不会排队发送过时截图。
 - 默认 `auto` 使用识别结果。`Profile` 可设为 `auto`、`left`、`right`、`both`。额外角落遮罩无法把未识别的结果转成成功。`NO_UID` 和 `REVIEW_REQUIRED` 都会抛出 `MiuException` 并设置 `RequiresReview`。只在布局已验证时使用 `new MiuOptions("fixed", Areas: new[] { new MiuArea(x, y, width, height) })`，此模式只涂指定区域，跳过自动识别。
-- PNG 输入上限 32 MiB，图像每边最多 10,000 像素，总计最多 2,400 万像素。客户端校验操作响应、请求编号、遮罩范围、PNG 标记和尺寸。默认超时 90 秒，包含等待窗口确认的时间。取消会抛出 `OperationCanceledException`。超时、断连和异常帧会关闭该子进程，下次调用会重新连接。
+- 首次请求或空闲至少 75 秒后的首次请求默认最多等 420 秒，连续请求最多等 90 秒。预热、直接遮码和窗口截图都遵守这一规则。时间包含启动、握手和等待窗口确认。构造函数传入的 `timeout` 会覆盖两种上限。
+- `TIMEOUT` 表示客户端等待超时，`STARTUP_TIMEOUT` 和 `PROCESSING_TIMEOUT` 分别表示 MIU 加载处理页或处理请求超时。取消会抛出 `OperationCanceledException`。超时、断连和异常帧会关闭子进程，下次调用会重新连接。
+- PNG 输入上限 32 MiB，图像每边最多 10,000 像素，总计最多 2,400 万像素。客户端校验操作响应、请求编号、遮罩范围、PNG 标记和尺寸。
 - 自动识别仍会漏掉低对比度或特殊界面中的 UID。请保留原工具的预览和人工复核入口，尤其在接入新游戏或新布局时。请勿将图像、完整窗口标题或 UID 写入日志。
 
 ## English
@@ -71,4 +73,5 @@ Create one client when the player enables **Mask UID before sharing**. Call `War
 - `CaptureAsync` accepts a unique, exact window title. MIU asks for permission on first capture, target changes and reconnection. The OS may also require screen-recording permission. If you already have pixels, use `MaskAsync`.
 - Auto detection is the default. Profiles `left`, `right` and `both` add corner guards. An extra guard cannot turn a missed scan into a hit. Fixed mode skips detection, so use it only with verified coordinates. A successful result cannot guarantee that every UID was found. Keep an option to review the image.
 - `NO_UID` and `REVIEW_REQUIRED` raise `MiuException` with `RequiresReview`. On any failure, stop sharing. Never fall back to the original frame or a previous result. Only one request runs at a time. Concurrent calls raise `BUSY`. Input limits are 32 MiB per PNG, 10,000 pixels per side and 24 million pixels total.
-- The default 90-second timeout includes the permission prompt. Cancellation raises `OperationCanceledException`. Cancellation, timeouts and broken frames reset the process. On disable, cancel the session and await `DisposeAsync`. On re-enable, create a new session. The host supplies the tokens, sharing callback and UI shown in the example.
+- The first request and the first one after at least 75 seconds of inactivity have a 420-second limit by default. Other requests have a 90-second limit. This applies to warm-up, masking and window capture. Each limit includes startup, the handshake and any permission prompt. An explicit constructor `timeout` overrides both defaults.
+- `TIMEOUT` means the client deadline expired. MIU reports `STARTUP_TIMEOUT` while loading its processing page or `PROCESSING_TIMEOUT` while handling the request. Cancellation raises `OperationCanceledException`. Cancellation, timeouts and broken frames reset the process. On disable, cancel the session and await `DisposeAsync`. On re-enable, create a new session. The host supplies the tokens, sharing callback and UI shown in the example.

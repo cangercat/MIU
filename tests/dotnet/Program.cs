@@ -87,6 +87,7 @@ internal static class Program
                     case "hang": Thread.Sleep(30000); return;
                     case "disconnect": return;
                     case "NO_UID": case "REVIEW_REQUIRED": case "WINDOW_DENIED": case "AMBIGUOUS_WINDOW":
+                    case "STARTUP_TIMEOUT": case "PROCESSING_TIMEOUT":
                         Reply(new { v = 1, id, status = title.StartsWith("NO_") || title.StartsWith("REVIEW") ? "review" : "error", code = title, length = 0 });
                         continue;
                     case "bad-id": id++; break;
@@ -114,6 +115,15 @@ internal static class Program
 
     private static async Task Synthetic()
     {
+        var cold = TimeSpan.FromSeconds(420);
+        var warm = TimeSpan.FromSeconds(90);
+        var shortLimit = TimeSpan.FromMilliseconds(750);
+        Check(MiuClient.RequestBudget(null, null) == cold, "cold start");
+        Check(MiuClient.RequestBudget(null, TimeSpan.FromMilliseconds(74999)) == warm, "warm request");
+        Check(MiuClient.RequestBudget(null, TimeSpan.FromSeconds(75)) == cold, "idle restart");
+        Check(MiuClient.RequestBudget(shortLimit, null) == shortLimit, "explicit cold timeout");
+        Check(MiuClient.RequestBudget(shortLimit, TimeSpan.Zero) == shortLimit, "explicit warm timeout");
+        Check(MiuClient.RequestBudget(warm, TimeSpan.FromMinutes(2)) == warm, "explicit idle timeout");
         var exe = Environment.ProcessPath!;
         var app = Path.GetFileNameWithoutExtension(exe).Equals("dotnet", StringComparison.OrdinalIgnoreCase)
             ? Assembly.GetExecutingAssembly().Location : null;
@@ -128,6 +138,10 @@ internal static class Program
         foreach (var code in new[] { "NO_UID", "REVIEW_REQUIRED", "AMBIGUOUS_WINDOW", "WINDOW_DENIED" })
             await Expect(code, () => client.CaptureAsync(code));
         Check((await client.CaptureAsync("reuse")).SequenceEqual(Black), "connection after review");
+        foreach (var code in new[] { "STARTUP_TIMEOUT", "PROCESSING_TIMEOUT" })
+            await Expect(code, () => client.CaptureAsync(code));
+        await client.PrepareAsync();
+        Check((await client.CaptureAsync("reuse")).SequenceEqual(Black), "recovery after peer timeout");
         await Expect("INVALID_PNG", () => client.MaskAsync(new byte[] { 1, 2 }));
         await Expect("WINDOW_REQUIRED", () => client.CaptureAsync(" \n"));
         await Expect("IMAGE_SIZE", () => client.MaskAsync(new byte[3], 1, 1, MiuPixelFormat.Bgra));
@@ -146,12 +160,12 @@ internal static class Program
         stop.CancelAfter(100);
         await Expect("CANCELLED", () => blocked);
         Check((await client.MaskAsync(Source)).SequenceEqual(Black), "connection after cancellation");
-        await using var shortDeadline = new MiuClient(exe, TimeSpan.FromMilliseconds(750), app);
+        await using var shortDeadline = new MiuClient(exe, shortLimit, app);
         await Expect("TIMEOUT", () => shortDeadline.CaptureAsync("hang"));
         var pending = client.CaptureAsync("hang");
         await client.DisposeAsync();
         await Expect("CANCELLED", () => pending);
-        Console.WriteLine("PASS · framing, reuse, source validation, review, malformed replies, cancellation, restart, deadline, shutdown");
+        Console.WriteLine("PASS · framing, reuse, source validation, review, malformed replies, cancellation, cold and warm budgets, timeout recovery, shutdown");
     }
 
     // The first pixel of the first scanline has zero predictors for every PNG filter.

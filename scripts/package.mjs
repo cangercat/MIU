@@ -12,12 +12,12 @@ const app=['dist/MIU.html','dist/MIU-Capture.html','dist/miu.js','dist/THIRD-PAR
 const source=[...docs,'.gitignore','.gitattributes','.github/workflows/macos-check.yml','.github/workflows/windows-check.yml','package.json','package-lock.json','src/index.html','src/style.css',
   'tools/mac-check/start.html','tools/mac-check/check.mjs',
   'tests/fixtures/batch.png','tests/fixtures/uid.avif','tests/fixtures/uid.jxl','tests/fixtures/uid.bmp.gz',
-  'src/capture.html','tests/screenshot.py','tests/dotnet/MiuClient.Tests.csproj','tests/dotnet/Program.cs',
+  'src/capture.html','tests/screenshot.py','tests/client-timeout.py','tests/dotnet/MiuClient.Tests.csproj','tests/dotnet/Program.cs',
   ...modulePaths('src','app automatic browser capture-page chunks cli codec core demo engine formats images locale locate motion open review screenshot sdk video worker'),
   ...modulePaths('scripts','backup-page build bundle-backup desktop overlays package release'),
-  ...modulePaths('desktop','bridge main preview runner watch wire'),
+  ...modulePaths('desktop','bridge main preview runner startup watch wire'),
   ...'preload.cjs processor.cjs processor.html process.js settings.html settings.js settings.css backup.js'.split(' ').map(f=>'desktop/'+f),
-  ...modulePaths('tests','backup benchmark bundle capture-ui core.test desktop exercise interop ocr preview-browser preview.test public screenshot stream ui video watch.test window-capture window-fixture')];
+  ...modulePaths('tests','backup benchmark bundle capture-ui core.test desktop exercise interop ocr preview-browser preview.test public screenshot startup.test stream ui video watch.test window-capture window-fixture')];
 const bridge=[...docs,...app,'dist/MIU-Check.html',...modulePaths('src','core formats open')];
 function pack(name,files){
   const tree={};

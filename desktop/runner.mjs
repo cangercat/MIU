@@ -1,7 +1,10 @@
 import {BrowserWindow,ipcMain,session} from 'electron';
-import {open} from 'node:fs/promises';
+import {open,readFile} from 'node:fs/promises';
+import {gunzip} from 'node:zlib';
+import {promisify} from 'node:util';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {loadProcessor} from './startup.mjs';
 
 export function localWindow(root,preload,options={},canDisplay=()=>false){
   const local=session.fromPartition('miu');
@@ -28,6 +31,20 @@ export function processor(root,progress){
   const close=()=>{if(worker&&!worker.isDestroyed())worker.destroy();worker=null};
   const touch=()=>{clearTimeout(heartbeat);heartbeat=setTimeout(close,180000)};
   const allowed=e=>worker&&!worker.isDestroyed()&&e.sender===worker.webContents&&e.senderFrame===worker.webContents.mainFrame&&task;
+  // No renderer-supplied paths. These local assets are only available to the
+  // active processor, never to the settings, editor or arbitrary web pages.
+  ipcMain.handle('processor-asset',async(e,key)=>{
+    if(!allowed(e))throw Error('DENIED');
+    if(key==='ocr'){
+      const [wasm,language]=await Promise.all([
+        readFile(join(root,'ocr.wasm')),
+        readFile(join(root,'eng.traineddata.gz')).then(promisify(gunzip))
+      ]);
+      return {wasm,language};
+    }
+    if(key==='avif'||key==='jxl')return readFile(join(root,key+'.wasm'));
+    throw Error('DENIED');
+  });
   ipcMain.handle('input-info',e=>{
     if(!allowed(e))throw Error('DENIED');
     const {name,size,profile,mute,api}=task;
@@ -44,14 +61,17 @@ export function processor(root,progress){
   ipcMain.on('input-progress',(e,p)=>{
     if(allowed(e)&&p>=0&&p<=1){touch();progress(p)}
   });
-  return async(entry,{profile,mute},signal)=>{
+  return async(entry,{profile,mute},signal,ready)=>{
     clearTimeout(idle);
-    if(!worker||worker.isDestroyed()){
-      worker=localWindow(root,'processor.cjs',{},canDisplay);
-      await worker.loadFile(join(root,'processor.html'));
-    }
-    const page=worker.webContents;
     if(signal.aborted)throw Error('CANCELLED');
+    if(!worker||worker.isDestroyed()){
+      const loading=worker=localWindow(root,'processor.cjs',{},canDisplay);
+      const discard=()=>{if(worker===loading)close()};
+      await loadProcessor(loading,join(root,'processor.html'),signal,discard);
+    }
+    if(signal.aborted)throw Error('CANCELLED');
+    ready?.();
+    const page=worker.webContents;
     const handle=entry.path?await open(entry.path,'r'):null;
     task={...entry,profile,mute,handle};
     try{
@@ -65,13 +85,17 @@ export function processor(root,progress){
       if(entry.api?.op==='prepare'&&r.status==='ready')return r;
       if(!Number.isSafeInteger(r.size)||r.size<1)throw Error('OUTPUT');
       async function* parts(){
+        const discard=()=>{if(!page.isDestroyed()&&worker?.webContents===page)close()};
+        signal.addEventListener('abort',discard,{once:true});
         try{
           for(let i=0;i<r.size;i+=2097152){
             if(signal.aborted)throw Error('CANCELLED');
             yield Buffer.from(await page.executeJavaScript('window.part('+i+')'));
           }
         }finally{
-          if(!page.isDestroyed())await page.executeJavaScript('window.release()').catch(()=>{});
+          try{
+            if(!page.isDestroyed())await page.executeJavaScript('window.release()').catch(()=>{});
+          }finally{signal.removeEventListener('abort',discard)}
         }
       }
       return {...r,chunks:parts()};

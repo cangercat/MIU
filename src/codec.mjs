@@ -24,7 +24,7 @@ export async function decodeSpecial(type,bytes,load){
   const key=type.slice(6);
   try{
     const init=key==='avif'?avif:jxl;
-    const decoder=await(cache[key]??=init({wasmBinary:load(key),print(){},printErr(){}}));
+    const decoder=await(cache[key]??=Promise.resolve(load(key)).then(wasmBinary=>init({wasmBinary,print(){},printErr(){}})));
     const out=key==='avif'?decoder.decode(bytes,8):decoder.decode(bytes);
     if(!out)throw Error('DECODE_FAILED');
     size(out.width,out.height);

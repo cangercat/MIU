@@ -14,7 +14,9 @@
 请从 https://github.com/cangercat/MIU/releases/latest 选择匹配本机系统和芯片的 MIU 桌面自动遮码包，用同版 SHA256SUMS.txt 核验后安装到独立目录，保留原设置，验证能启动并告诉我打开方式。
 ```
 
-**v0.4.0 · 截屏时就遮住 UID**　[下载截图页](https://github.com/cangercat/MIU/releases/latest/download/MIU-Capture.html)，用 Chrome 或 Edge 打开。先点「试用示例」，再选一个游戏窗口。每次截屏后检查预览，点「复制 PNG」即可粘贴到聊天里。用完请断开。
+**v0.4.1 · 减少首次截图超时**　桌面版按需载入识别模型，首次启动和处理截图分开计时。接入了 MIU 的工具请同时更新 [Python 或 C# 客户端](https://github.com/cangercat/MIU/releases/latest/download/MIU-integrations.zip)。[查看超时设置](docs/screenshot-api.md#timeouts)
+
+**截屏时就遮住 UID**　[下载截图页](https://github.com/cangercat/MIU/releases/latest/download/MIU-Capture.html)，用 Chrome 或 Edge 打开。先点「试用示例」，再选一个游戏窗口。每次截屏后检查预览，点「复制 PNG」即可粘贴到聊天里。用完请断开。
 
 已有截图按钮的工具可以加一个「自动遮挡 UID」开关。直接传入图片或像素，或让 MIU 截取指定窗口，成功后取回内存中的 PNG。[接入示例 · C# / Python / JavaScript](docs/screenshot-api.md)
 

@@ -30,7 +30,8 @@ export async function checkBundle(root){
   assert(!existsSync(join(resources,'exercise.mjs')));
   assert.equal(readFileSync(join(resources,'backup.js'),'utf8'),await backupScript());
   await verifyScreenshot(exe,root);
-  for(const f of ['MIU.html','miu.js']){
+  assert(readFileSync(join(resources,'processor-sdk.js')).length<1600000,'The processor must not parse embedded binary assets on startup');
+  for(const f of ['MIU.html','miu.js','processor-sdk.js']){
     assert(readFileSync(join(resources,f)).equals(readFileSync(join('dist',f))),f+' differs from build');
   }
   const version=JSON.parse(readFileSync('package.json')).version;

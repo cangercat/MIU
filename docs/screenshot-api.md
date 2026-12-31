@@ -137,6 +137,21 @@ async function chooseWindow() {
 
 `fixed` 仅适用于宿主能确定坐标的固定界面。它不会检查 UID 是否真的在框内。画面位置可变时请保留默认自动模式。This API handles individual screenshots. For recordings use [the existing video flow](integration.md).
 
+<a id="timeouts"></a>
+## 冷启动与超时 · Startup and timeouts
+
+v0.4.1 起，可以直接发送第一张图，也可以在工具启动时先调用 `prepare`。固定区域遮码无需加载识别模型。复用同一进程可以省去重复启动的开销。
+
+| 阶段 / Stage | 默认上限 / Limit | 超时结果 / Error |
+| --- | ---: | --- |
+| 桌面处理页面启动 / Load the hidden processor | 300 s | `STARTUP_TIMEOUT` |
+| 页面就绪后处理单个请求 / Process one request once ready | 70 s | `PROCESSING_TIMEOUT` |
+| 其中一次识别 / One scan within that request | 60 s | `SCAN_TIMEOUT` |
+
+请同步更新 Python 和 C# 客户端。首次请求或空闲至少 75 秒后默认最多等 420 秒，连续请求仍为 90 秒。调用方指定的更短时限仍有效。超时不会返回图片，工具应提示用户并停止分享，不能用原图代替。
+
+The first call can be `prepare` or a screenshot. Fixed areas skip OCR. Reuse one process across requests. Update both the desktop app and your Python or C# client. The client allows up to 420 seconds for the first call or after at least 75 seconds idle, and 90 seconds for consecutive calls. Explicit shorter deadlines still apply. A timeout returns no image. Stop sharing and tell the user. Never fall back to the original frame.
+
 ## 本地协议 · Local protocol v1
 
 在 Windows 或 macOS 直接启动受信任的 MIU 可执行文件，传入参数 `--miu-stdio`。只使用该子进程的标准输入输出，串行读写二进制数据。不要用 shell 拼接窗口名。客户端关闭标准输入后子进程退出。

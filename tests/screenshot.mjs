@@ -42,11 +42,11 @@ export async function verifyScreenshot(executable,root,app){
   const profile=join(root,'api-profile');mkdirSync(profile);
   const python=process.env.PYTHON||(process.platform==='win32'?'python':'python3');
   const {error,status,stdout,stderr}=spawnSync(python,['-B',resolve('tests/screenshot.py'),executable,profile,...(app?[app]:[])],
-    {input,windowsHide:true,timeout:180000,maxBuffer:4*1024*1024});
+    {input,windowsHide:true,timeout:960000,maxBuffer:4*1024*1024});
   if(error)throw error;
   assert.equal(status,0,stderr.toString());
   let off=0;
-  for(const [width,height,x,y] of [[1280,720,1140,699],[1024,600,10,11],[1024,600,10,11]]){
+  for(const [width,height,x,y] of [[1280,720,1140,699],[1024,600,10,11],[1024,600,10,11],[1280,720,1140,699]]){
     const n=stdout.readUInt32BE(off);off+=4;
     const png=stdout.subarray(off,off+n);off+=n;
     assert.equal(png.length,n);
