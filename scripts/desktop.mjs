@@ -4,12 +4,16 @@ import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,cpSync,copyFileSync,ren
 import {execFileSync} from 'node:child_process';
 import {loadImage,createCanvas} from '@napi-rs/canvas';
 import {backupScript} from './bundle-backup.mjs';
+import {build} from 'esbuild';
 const require=createRequire(import.meta.url);
 const electron=require('electron');
 const version=JSON.parse(readFileSync('package.json')).version;
 const mac=process.platform==='darwin',pack=process.argv.includes('--package');
 const stage=resolve('dist/desktop');
 mkdirSync(stage,{recursive:true});
+await build({entryPoints:['desktop/pixel-worker.mjs'],platform:'node',format:'cjs',target:'node22',
+  bundle:true,minify:true,legalComments:'none',outfile:join(stage,'pixels.cjs')});
+copyFileSync('desktop/pixels.mjs',join(stage,'pixels.mjs'));
 const icon=readFileSync('src/index.html','utf8').match(/<svg viewBox="0 0 40 40"[\s\S]*?<\/svg>/)[0]
  .replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replaceAll('"38"','"256"');
 const canvas=createCanvas(256,256);

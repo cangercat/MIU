@@ -9,6 +9,7 @@ const base='node_modules/tesseract.js-core/';
 const mit=text('node_modules/fflate/LICENSE');
 const model='node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz';
 const notices=[
+  'pngjs 7.0.0 · https://github.com/pngjs/pngjs',text('node_modules/pngjs/LICENSE'),
   'Mediabunny · https://github.com/Vanilagy/mediabunny · MPL-2.0 · source version '+JSON.parse(text('node_modules/mediabunny/package.json')).version,
   text('node_modules/mediabunny/LICENSE'),
   'Tesseract.js Core 6.0.0 · https://github.com/naptha/tesseract.js-core · Apache-2.0',

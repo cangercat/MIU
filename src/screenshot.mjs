@@ -47,6 +47,13 @@ export function rules({mode='auto',profile='auto',areas=[]},w,h){
   return boxes;
 }
 
+// Both the browser canvas and desktop pixel worker enforce the same output policy.
+export function appendDetections(boxes,report){
+  if(report.truncated||report.boxes.some(b=>!['uid','hud'].includes(b.kind)))fail('REVIEW_REQUIRED');
+  if(!report.boxes.length)fail('NO_UID');
+  if(boxes.length+report.boxes.length>MAX_BOXES)fail('TOO_MANY');
+  for(const {x,y,width,height,kind} of report.boxes)boxes.push({x,y,width,height,kind});
+}
 async function maskSnapshot(source,options,scanner){
   const {signal,mode='auto'}=options;
   check(signal);
@@ -60,10 +67,7 @@ async function maskSnapshot(source,options,scanner){
       const image=g.getImageData(0,0,width,height);
       const report=await scanner.scan(image,{scope:'auto',transfer:true});
       check(signal);
-      if(report.truncated||report.boxes.some(b=>!['uid','hud'].includes(b.kind)))fail('REVIEW_REQUIRED');
-      // A host's extra fixed guard cannot turn a missed automatic scan into a hit.
-      if(!report.boxes.length)fail('NO_UID');
-      boxes.push(...report.boxes);
+      appendDetections(boxes,report);
     }
     if(boxes.length>MAX_BOXES)fail('TOO_MANY');
     paint(g,boxes);

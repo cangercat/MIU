@@ -63,3 +63,26 @@ test('a rejected page load and user cancellation clean up the affected page only
   await assert.rejects(active,/CANCELLED/);
   assert.equal(discards,2);
 });
+import {directInput} from '../desktop/pixels.mjs';
+import {appendDetections} from '../src/screenshot.mjs';
+
+test('preparation and in-memory pixels bypass the browser, window capture always requests it',()=>{
+  assert(directInput({op:'prepare'},Buffer.alloc(0)));
+  for(const format of ['rgba','bgra'])assert(directInput({op:'mask',format},Buffer.alloc(4)));
+  assert(!directInput({op:'capture'},Buffer.alloc(0)));
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4H8DwHwAF8AJPyBbvuwAAAABJRU5ErkJggg==','base64');
+  const handles=b=>directInput({op:'mask',format:'encoded'},b);
+  assert(handles(png));
+  for(const type of ['acTL','eXIf','iCCP','tRNS','IHDR']){
+    const extra=Buffer.alloc(12);extra.write(type,4);
+    assert(!handles(Buffer.concat([png.subarray(0,33),extra,png.subarray(33)])));
+  }
+  assert(!handles(png.subarray(0,-1)));
+  png[28]=1;assert(!handles(png));
+});
+
+test('both screenshot paths withhold image data when recognition is uncertain',()=>{
+  assert.throws(()=>appendDetections([{kind:'fixed'}],{boxes:[]}),/NO_UID/);
+  assert.throws(()=>appendDetections([],{boxes:[{kind:'partial'}]}),/REVIEW_REQUIRED/);
+  assert.throws(()=>appendDetections([],{boxes:[{kind:'hud'}],truncated:true}),/REVIEW_REQUIRED/);
+});

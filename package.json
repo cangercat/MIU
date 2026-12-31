@@ -1,6 +1,6 @@
 {
   "name": "miu-redact",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "MIU - My Invisible UID. Offline screenshot and video redaction.",
   "type": "module",
   "private": true,
@@ -29,6 +29,7 @@
     "@tesseract.js-data/eng": "1.0.0",
     "fflate": "0.8.2",
     "mediabunny": "1.66.8",
+    "pngjs": "7.0.0",
     "tesseract.js-core": "6.0.0"
   },
   "devDependencies": {

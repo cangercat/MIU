@@ -15,7 +15,7 @@ const source=[...docs,'.gitignore','.gitattributes','.github/workflows/macos-che
   'src/capture.html','tests/screenshot.py','tests/client-timeout.py','tests/dotnet/MiuClient.Tests.csproj','tests/dotnet/Program.cs',
   ...modulePaths('src','app automatic browser capture-page chunks cli codec core demo engine formats images locale locate motion open review screenshot sdk video worker'),
   ...modulePaths('scripts','backup-page build bundle-backup desktop overlays package release'),
-  ...modulePaths('desktop','bridge main preview runner startup watch wire'),
+  ...modulePaths('desktop','bridge main pixels pixel-worker preview runner startup watch wire'),
   ...'preload.cjs processor.cjs processor.html process.js settings.html settings.js settings.css backup.js'.split(' ').map(f=>'desktop/'+f),
   ...modulePaths('tests','backup benchmark bundle capture-ui core.test desktop exercise interop ocr preview-browser preview.test public screenshot startup.test stream ui video watch.test window-capture window-fixture')];
 const bridge=[...docs,...app,'dist/MIU-Check.html',...modulePaths('src','core formats open')];

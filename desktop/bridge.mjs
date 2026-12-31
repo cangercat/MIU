@@ -2,6 +2,7 @@ import {app,desktopCapturer,dialog,session,systemPreferences} from 'electron';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {processor} from './runner.mjs';
+import {directInput,pixelProcessor} from './pixels.mjs';
 import {timedRequest} from './startup.mjs';
 import {serve,OUTPUT} from './wire.mjs';
 
@@ -29,6 +30,7 @@ async function confirmWindow(source){
 }
 
 export async function startBridge(root){
+  const pixels=pixelProcessor(root);
   const run=processor(root,()=>{});
   const local=session.fromPartition(policy);
   const pageURL=pathToFileURL(join(root,'processor.html')).href;
@@ -59,8 +61,8 @@ export async function startBridge(root){
       format:q.format??'encoded',width:q.width,height:q.height};
     try{
       return await timedRequest(async(signal,ready)=>{
+        if(directInput(api,bytes))return pixels.run(api,bytes,signal,ready);
         const r=await run({size:bytes.length,bytes,api},{},signal,ready);
-        if(q.op==='prepare')return r;
         if(r.size>OUTPUT)throw Error('IMAGE_SIZE');
         const parts=[];
         let total=0;
@@ -71,5 +73,5 @@ export async function startBridge(root){
     }finally{
       grant=null;
     }
-  });
+  }).finally(pixels.close);
 }

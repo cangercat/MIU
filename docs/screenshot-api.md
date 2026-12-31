@@ -140,6 +140,10 @@ async function chooseWindow() {
 <a id="timeouts"></a>
 ## 冷启动与超时 · Startup and timeouts
 
+v0.4.2 的 `prepare` 在独立线程实际加载文字识别器并完成一次扫描。`mask` 可直接处理 RGBA、BGRA 与常用的 8 位非交错 RGB/RGBA PNG。固定区域模式无需加载识别器。带方向、色彩配置等特殊信息的 PNG、其他图片格式和需要授权的窗口截取仍使用原有页面。预热不代表已获得截屏权限。文件夹监听、视频和网页版保留各自的处理流程。本次未延长超时。
+
+In v0.4.2, `prepare` loads the OCR engine and completes a scan on a dedicated thread. `mask` uses that thread for RGBA, BGRA and common non-interlaced 8-bit RGB/RGBA PNGs. Fixed areas skip OCR. Other image formats, PNGs with special metadata such as orientation or colour profiles, and window capture still use the existing renderer. Preheating does not grant capture permission. The folder watcher, video pipeline, web app and timeout settings are unchanged.
+
 v0.4.1 起，可以直接发送第一张图，也可以在工具启动时先调用 `prepare`。固定区域遮码无需加载识别模型。复用同一进程可以省去重复启动的开销。
 
 | 阶段 / Stage | 默认上限 / Limit | 超时结果 / Error |
