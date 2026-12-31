@@ -20,13 +20,32 @@ export async function decode(file,makeCanvas=canvas){
     c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(decoded.data),decoded.width,decoded.height),0,0);
     return c;
   }
-  const url=URL.createObjectURL(file.slice(0,file.size,type));
+  const blob=file.slice(0,file.size,type);
+  // JPEG has no transparency. Some WebKit versions can resolve Image.decode()
+  // before the first draw of a newly selected JPEG produces opaque pixels.
+  // Decode the blob directly, then check the draw before releasing the bitmap.
+  if(type==='image/jpeg'&&typeof createImageBitmap==='function'){
+    const bitmap=await createImageBitmap(blob).catch(()=>null);
+    if(bitmap){
+      try{
+        size(bitmap.width,bitmap.height);
+        const c=makeCanvas(bitmap.width,bitmap.height);
+        const g=c.getContext('2d',{willReadFrequently:true});
+        g.drawImage(bitmap,0,0);
+        if(g.getImageData(0,0,1,1).data[3]===255)return c;
+        c.width=0;
+      }finally{bitmap.close()}
+    }
+  }
+  const url=URL.createObjectURL(blob);
   const img=new Image();
   try{
     img.src=url;await img.decode();
     size(img.naturalWidth,img.naturalHeight);
     const c=makeCanvas(img.naturalWidth,img.naturalHeight);
-    c.getContext('2d').drawImage(img,0,0);
+    const g=c.getContext('2d');
+    g.drawImage(img,0,0);
+    if(type==='image/jpeg'&&g.getImageData(0,0,1,1).data[3]!==255)throw Error('DECODE');
     return c;
   }finally{URL.revokeObjectURL(url)}
 }

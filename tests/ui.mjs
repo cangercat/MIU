@@ -77,6 +77,7 @@ try{
    const index=visit%2;
    if(visit){await p.click('#next');await waitScan(p)}
    const snapshot=await p.evaluate(()=>({
+     background:[...document.querySelector('#picture').getContext('2d').getImageData(10,10,1,1).data],
      ready:!document.querySelector('#review').disabled,
      count:document.querySelectorAll('.box').length,
      status:document.querySelector('#notice').textContent,
@@ -85,7 +86,8 @@ try{
      width:document.querySelector('#picture').width,
      height:document.querySelector('#picture').height
    }));
-   assert(snapshot.glyphPixels>100&&snapshot.ready&&snapshot.count===1,'batch item '+index+' visit '+visit+' '+JSON.stringify(snapshot));
+   assert(snapshot.background[3]===255&&snapshot.glyphPixels>100&&snapshot.ready&&snapshot.count===1,
+     'batch item '+index+' visit '+visit+' '+JSON.stringify(snapshot));
    await p.check('#review');
  }
  const [name,bytes]=await download(p,'save');await checkPng(bytes,1280,720);assert(name.startsWith('redacted-'));
